@@ -35,6 +35,56 @@
     return allowed[ver];
   }
 
+  // ---------- backup and restore ----------
+  function backupBody(body) {
+    body.textContent = '';
+    if (!Object.keys(W5Backup.collect(localStorage)).length) { body.appendChild(el('p', { text: 'there is no history to back up yet.' })); return; }
+    body.appendChild(el('p', { text: 'save your history for all games to a file. keep it somewhere safe, or move it to another device and restore it there.' }));
+    var out = el('p', { 'aria-live': 'polite' }), save = el('button', { type: 'button', 'class': 'w5-btn', text: 'save backup file' });
+    save.onclick = function () {
+      var name = 'word5-backup-' + W5Clock.today() + '.json';
+      var url = URL.createObjectURL(new Blob([W5Backup.create(localStorage, W5Clock.now())], { type: 'application/json' }));
+      var a = el('a', { href: url, download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      out.textContent = 'saved as ' + name + ' (look in your downloads).';
+    };
+    body.appendChild(save); body.appendChild(out);
+  }
+
+  function restoreBody(body) {
+    body.textContent = '';
+    body.appendChild(el('p', { text: 'choose a word5 backup file. you will see what it holds before anything changes.' }));
+    var pick = el('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'backup file' }), out = el('div', { 'aria-live': 'polite' });
+    pick.style.width = '100%';
+    pick.onchange = function () {
+      var file = pick.files[0]; out.textContent = '';
+      if (!file) return;
+      var fail = function (t) { out.textContent = ''; out.appendChild(el('p', { text: t })); };
+      var reader = new FileReader();
+      reader.onerror = function () { fail('could not read that file.'); };
+      reader.onload = function () {
+        var backup;
+        try { backup = W5Backup.read(reader.result); } catch (e) { return fail(e.message); }
+        var here = W5Backup.collect(localStorage), t = el('table');
+        t.appendChild(el('tr', {}, [el('td', { text: 'game' }), el('td', { text: 'puzzles here' }), el('td', { text: 'in backup' })]));
+        Object.keys(backup.games).forEach(function (g) {
+          t.appendChild(el('tr', {}, [el('td', { text: g }), el('td', { text: String(W5Backup.puzzles(here[g])) }), el('td', { text: String(W5Backup.puzzles(backup.games[g])) })]));
+        });
+        out.appendChild(el('p', { text: 'backup made ' + backup.made.slice(0, 10) + '.' })); out.appendChild(t);
+        out.appendChild(el('p', { text: 'restoring replaces the history on this device for the games listed. it does not merge the two.' }));
+        var go = el('button', { type: 'button', 'class': 'w5-btn', text: 'replace with backup' });
+        go.onclick = function () {
+          try { W5Backup.restore(localStorage, backup); } catch (e) { return fail(e.message); }
+          fail('history restored.');
+        };
+        out.appendChild(go);
+      };
+      reader.readAsText(file);
+    };
+    body.appendChild(pick); body.appendChild(out);
+  }
+
   function init(opts) {
     opts = opts || {};
     var game = opts.game || null;
@@ -75,6 +125,13 @@
         var t = el('table'); rows.forEach(function (r) { t.appendChild(el('tr', {}, [el('td', { text: r[0] }), el('td', { text: String(r[1]) })])); });
         scores.body.textContent = ''; scores.body.appendChild(t); scores.open();
       });
+    }
+
+    // Entry page only: one backup file covers every game.
+    if (!game && window.W5Backup) {
+      var keep = panel('backup'), bring = panel('restore');
+      item('backup', function () { backupBody(keep.body); keep.open(); });
+      item('restore', function () { restoreBody(bring.body); bring.open(); });
     }
 
     // Word check: settles "is that a word?" for every game with the one shared dictionary.
