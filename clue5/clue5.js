@@ -70,7 +70,7 @@
     rowsEl = el('div', { 'class': 'c5-board', role: 'grid', 'aria-label': 'guesses' });
     toastEl = el('div', { 'class': 'c5-toast', 'aria-live': 'polite' });
     keysEl = el('div', { 'class': 'c5-keys' });
-    app.appendChild(rowsEl); app.appendChild(toastEl); app.appendChild(keysEl);
+    app.appendChild(el('div', { 'class': 'c5-boardbox' }, [rowsEl])); app.appendChild(toastEl); app.appendChild(keysEl);
     app.appendChild(el('div', { 'class': 'c5-actions', id: 'actions' }));
     drawBoard(); drawKeys(); drawActions();
     if (!window._c5keys) { window._c5keys = true; document.addEventListener('keydown', onKey); }
