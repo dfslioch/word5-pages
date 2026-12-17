@@ -11,18 +11,21 @@
 <link rel="stylesheet" href="brand/brand.css">
 <link rel="stylesheet" href="core/word5.css">
 </head>
-<body>
+<body class="home">
 <main>
-  <p>daily five-letter word games. one new puzzle each game every day.</p>
+  <div class="home-intro">
+    <h1><img src="icons/icon-192.png" alt="" width="40" height="40">word5</h1>
+    <p>daily five-letter word games. one new puzzle each game every day.</p>
+  </div>
   <div class="w5-grid" id="games"></div>
 </main>
-<footer>slioch//software</footer>
+<footer>&copy; 2026 <a href="https://www.sliochsoftware.ca/">slioch<span>//</span>software</a></footer>
 <script src="core/clock.js"></script>
 <script src="core/stats.js"></script>
 <script src="core/backup.js"></script>
 <script src="core/shell.js"></script>
 <script>
-  W5Shell.init({ title: 'word5' });
+  W5Shell.init({ title: 'word5', logo: 'brand/logo-small.png' });
   // Game list comes from games.json, so adding a game is a folder plus one entry there.
   fetch('games.json').then(function (r) { return r.json(); }).then(function (data) {
     var box = document.getElementById('games');
@@ -30,7 +33,8 @@
       var a = document.createElement('a'); a.className = 'w5-card'; a.href = g.id + '/';
       var h = document.createElement('h2'); h.textContent = g.name;
       var p = document.createElement('p'); p.textContent = g.blurb;
-      a.appendChild(h); a.appendChild(p);
+      var i = document.createElement('img'); i.className = 'w5-icon'; i.src = 'icons/games/' + g.id + '.svg'; i.alt = ''; i.width = i.height = 44;
+      a.appendChild(i); a.appendChild(h); a.appendChild(p);
       if (g.status === 'soon') { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = 'coming soon'; a.appendChild(t); }
       box.appendChild(a);
     });

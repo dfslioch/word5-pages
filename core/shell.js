@@ -93,6 +93,11 @@
     var burger = el('button', { 'class': 'w5-burger', type: 'button', 'aria-label': 'menu', 'aria-expanded': 'false', text: '\u2630' });
     var menu = el('nav', { 'class': 'w5-menu', 'aria-label': 'menu' });
     var header = el('header', { 'class': 'w5-header' }, [burger, el('h1', { text: opts.title || 'word5' }), el('img', { src: ROOT + 'icons/icon-64.png', alt: 'word5', width: '36', height: '36' }), menu]);
+    // The entry page shows the company logo in a white lozenge (as on sliochsoftware.ca) instead of a title.
+    if (opts.logo) {
+      header.querySelector('h1').remove(); header.querySelector('img').remove();
+      header.insertBefore(el('a', { 'class': 'w5-lozenge', href: 'https://www.sliochsoftware.ca/' }, [el('img', { src: ROOT + opts.logo, alt: 'slioch//software' })]), menu);
+    }
     header.style.position = 'sticky';
     document.body.insertBefore(header, document.body.firstChild);
 

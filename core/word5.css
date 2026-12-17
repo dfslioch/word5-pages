@@ -71,3 +71,19 @@ footer a { color: var(--palette-teal); }
           padding: var(--space-2); border: 0; border-bottom: 1px solid rgba(0,0,0,.1); }
 .w5-day:hover { background: rgba(0, 108, 103, .12); }
 .w5-day.current { font-weight: 700; background: rgba(0, 108, 103, .12); }
+
+/* ---- entry page: follows the look of sliochsoftware.ca ---- */
+.home { background: var(--surface) url("../brand/pagewallpaper.jpg") repeat; }
+.w5-lozenge { display: inline-flex; background: var(--white); border-radius: 10px; padding: .4rem .9rem; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.w5-lozenge img { display: block; height: 28px; width: auto; max-width: 100%; }
+.home main { max-width: 60rem; padding: 0 var(--space-4) var(--space-5); }
+.home-intro { text-align: center; padding: var(--space-5) 0; }
+.home-intro h1 { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 2rem; color: var(--cyan); }
+.home-intro p { margin: 0; font-size: 1.2rem; font-weight: 600; color: var(--cyan); }
+.home .w5-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); justify-content: center; }
+.home .w5-card { background: var(--surface); border-color: #e2e6e6; border-radius: 12px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.home .w5-card:hover, .home .w5-card:focus-visible { border-color: var(--accent-orange); box-shadow: 0 4px 16px rgba(228,112,29,.18); transform: translateY(-2px); }
+.home .w5-card h2 { font-size: 1.15rem; text-transform: none; margin: var(--space-2) 0 var(--space-1); }
+.w5-icon { display: block; background: #e7f1f1; border-radius: 8px; padding: 6px; }
+.home footer a { color: var(--text-muted); text-decoration: none; }
+.home footer span { color: var(--cyan); }

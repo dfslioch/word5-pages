@@ -1,9 +1,9 @@
 // word5 service worker. BUILD is stamped by scripts/publish-pages.js on every
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
-const BUILD = 'ed0c2a6921';
+const BUILD = '34c52d3e0d';
 const CACHE = 'word5-' + BUILD;
 const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/archive.js', 'core/backup.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
-  'core/word5.css', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
+  'core/word5.css', 'brand/pagewallpaper.jpg', 'brand/logo-small.png', 'icons/games/clue5.svg', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
