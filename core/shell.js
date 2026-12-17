@@ -70,7 +70,7 @@
       });
       item('high scores', function () {
         var s = W5Stats.load(game), cur = W5Stats.currentStreak(s, W5Clock.today());
-        var rows = [['played', s.played], ['won', s.wins], ['current streak', cur.streak], ['best streak', s.bestStreak],
+        var rows = [['played', W5Stats.totals(s).played], ['won', W5Stats.totals(s).wins], ['current streak', cur.streak], ['best streak', s.bestStreak],
                     ['current accumulator', cur.accumulator], ['best accumulator', s.bestAccumulator]];
         var t = el('table'); rows.forEach(function (r) { t.appendChild(el('tr', {}, [el('td', { text: r[0] }), el('td', { text: String(r[1]) })])); });
         scores.body.textContent = ''; scores.body.appendChild(t); scores.open();

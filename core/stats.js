@@ -46,6 +46,11 @@
   }
 
   // Per-puzzle progress lives in the same localStorage object as the stats.
+  // Every finished game, whether played on its own day or from the archive. Streaks stay own-day only.
+  function totals(stats) {
+    return { played: (stats.played || 0) + (stats.archivePlayed || 0), wins: (stats.wins || 0) + (stats.archiveWins || 0) };
+  }
+
   function getProgress(stats, puzzleDate) { return (stats.progress || {})[puzzleDate] || null; }
   function withProgress(stats, puzzleDate, p) { var s = JSON.parse(JSON.stringify(stats)); s.progress = s.progress || {}; s.progress[puzzleDate] = p; return s; }
 
@@ -56,5 +61,5 @@
   }
   function save(game, stats) { try { localStorage.setItem(key(game), JSON.stringify(stats)); } catch (e) {} }
 
-  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, getProgress: getProgress, withProgress: withProgress, load: load, save: save };
+  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, totals: totals, getProgress: getProgress, withProgress: withProgress, load: load, save: save };
 });

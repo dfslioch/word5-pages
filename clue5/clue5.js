@@ -148,14 +148,17 @@
   var resultPanel;
   function shareText() {
     var lines = prog.guesses.map(function (g) { return W5Marks.feedback(g, answer).replace(/g/g, '\ud83d\udfe9').replace(/y/g, '\ud83d\udfe7').replace(/x/g, '\u2b1b'); });
-    return ['Clue5 #' + puzzle.n + '  ' + (prog.won ? prog.guesses.length : 'X') + '/' + MAX + '  (par ' + puzzle.p + ')'].concat(lines, ['word5.sliochsoftware.ca']).join('\n');
+    return ['Clue5 #' + puzzle.n + '  ' + (prog.won ? prog.guesses.length : 'X') + '/' + MAX + '  (par ' + puzzle.p + ')'].concat(lines, ['https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date]).join('\n');
   }
   function showResult() {
     resultPanel = resultPanel || W5Shell.panel('result');
     var b = resultPanel.body, cur2 = W5Stats.currentStreak(stats, W5Clock.today());
     b.textContent = '';
     b.appendChild(el('p', { text: prog.won ? 'solved in ' + prog.guesses.length + ' of ' + MAX + ' (par ' + puzzle.p + ').' : 'the word was ' + answer + '.' }));
-    b.appendChild(el('p', { text: 'score ' + prog.score + ' \u00b7 streak ' + cur2.streak + ' \u00b7 accumulator ' + cur2.accumulator }));
+    // Only a puzzle started on its own day (and not left part-way) can count towards a streak.
+    var note = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
+      : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
+    b.appendChild(el('p', { text: note ? 'score ' + prog.score + ' \u00b7 ' + note : 'score ' + prog.score + ' \u00b7 streak ' + cur2.streak + ' \u00b7 accumulator ' + cur2.accumulator }));
     b.appendChild(el('pre', { text: shareText() }));
     var btn = el('button', { type: 'button', 'class': 'w5-btn', text: 'copy to share' });
     btn.onclick = function () {
