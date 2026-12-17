@@ -1,0 +1,301 @@
+// Game screen for grid5 and plan5. The page says which one: <body data-game="grid5">.
+// Grids and targets are prebuilt files; the browser only finds the words in them.
+(function () {
+  'use strict';
+  var GAME = document.body.getAttribute('data-game'), PLAN = GAME === 'plan5';
+  var ROOT = W5Shell.root, PZ = ROOT + 'puzzles/' + GAME + '/', REUSE_KEY = 'word5.pref.reuse';
+  var app = document.getElementById('app'), el = W5Shell.el;
+  var meta, date, puzzle, allowed, words, stats, prog, ticker;
+  var boardEl, wordEl, infoEl, listEl, clockEl, actionEl, path = [], picked = null;
+  var todayMode = !new URLSearchParams(location.search).get('d');
+
+  W5Shell.init({ game: GAME, title: GAME, onHelp: helpBody, onArchive: archiveBody, onShare: shareFromMenu,
+    menu: [{ label: 'reuse letters: on/off', fn: toggleReuse }] });
+
+  // ---------- start-up ----------
+  W5Clock.sync(ROOT + 'games.json').then(function () {
+    return fetch(PZ + 'index.json').then(function (r) { return r.json(); });
+  }).then(function (m) {
+    meta = m; finishExpired(); stats = W5Stats.load(GAME);
+    var today = W5Clock.today();
+    date = new URLSearchParams(location.search).get('d') || today;
+    if (todayMode) { var open = unfinishedBefore(today); if (open) date = open; } // never replace a game in progress
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < meta.start || date > meta.through) return say('there is no puzzle for that date.');
+    if (!W5Clock.isRevealed(date)) return say('that puzzle is not available yet.');
+    return fetch(PZ + date.slice(0, 7) + '.json').then(function (r) { return r.json(); }).then(function (month) {
+      puzzle = month.days[date];
+      return W5Shell.loadAllowed('v' + month.list.slice(1));
+    }).then(function (set) {
+      allowed = set; words = W5Grid.trie(Array.from(set));
+      prog = W5Stats.getProgress(stats, date) || { startedDate: null, cells: W5Marks.rot13(puzzle.g), swaps: 0, ready: !PLAN, reuse: preferred(), found: [], ends: null, done: false, score: 0 };
+      render(); watchRollover(); prefetchNextMonth(today);
+    });
+  }).catch(function () { say('could not load the puzzle. check your connection and try again.'); });
+
+  function say(t) { app.textContent = ''; app.appendChild(el('p', { text: t })); }
+  function unfinishedBefore(today) {
+    var best = null, p = stats.progress || {};
+    Object.keys(p).forEach(function (d) { if (d < today && p[d].startedDate && !p[d].done && (!best || d > best)) best = d; });
+    return best;
+  }
+  function prefetchNextMonth(today) {
+    var soon = W5Clock.addDays(today, 7).slice(0, 7);
+    if (soon !== today.slice(0, 7)) fetch(PZ + soon + '.json').catch(function () {});
+  }
+  function watchRollover() {
+    if (!todayMode) return;
+    var check = function () {
+      if (date < W5Clock.today()) {
+        if (prog.done || !prog.startedDate) { location.reload(); return; }
+        if (!document.querySelector('.c5-banner')) render();
+      }
+      schedule();
+    };
+    var schedule = function () { setTimeout(check, Math.min(W5Clock.msUntilNextDay() + 500, 3600000)); };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    schedule();
+  }
+
+  // ---------- reuse switch (beta): chosen before a challenge starts, then locked ----------
+  function preferred() { try { return localStorage.getItem(REUSE_KEY) === 'on'; } catch (e) { return false; } }
+  function toggleReuse() {
+    if (!prog) return;
+    if (prog.startedDate) return note('reuse is fixed once a challenge has started');
+    prog.reuse = !prog.reuse;
+    try { localStorage.setItem(REUSE_KEY, prog.reuse ? 'on' : 'off'); } catch (e) {}
+    render(); note('reuse letters within a word: ' + (prog.reuse ? 'on' : 'off'));
+  }
+
+  // ---------- time ----------
+  // The clock starts with the first word and keeps running while the app is closed. Any challenge
+  // whose time has run out is banked here, oldest first, so streaks are counted in order.
+  function finishExpired() {
+    var s = W5Stats.load(GAME), changed = false;
+    Object.keys(s.progress || {}).sort().forEach(function (d) {
+      var p = s.progress[d];
+      if (!p.done && p.ends && W5Clock.now() >= p.ends) { p.done = true; s = record(s, d, p); changed = true; }
+    });
+    if (changed) W5Stats.save(GAME, s);
+  }
+  function record(s, d, p) {
+    s = W5Stats.withProgress(s, d, p);
+    return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: p.score >= W5Grid.WIN, score: p.score });
+  }
+  function target() { return puzzle.t[prog.reuse ? 1 : 0]; }
+  function save() { stats = W5Stats.withProgress(stats, date, prog); W5Stats.save(GAME, stats); }
+  function finish() {
+    if (prog.done) return;
+    prog.done = true; path = []; clearInterval(ticker);
+    stats = record(stats, date, prog); W5Stats.save(GAME, stats);
+    render(); showResult();
+  }
+  function timeLeft() {
+    var s = Math.max(0, Math.ceil((prog.ends - W5Clock.now()) / 1000)), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+  }
+  function tick() {
+    if (!prog || prog.done || !prog.ends) return;
+    if (W5Clock.now() >= prog.ends) return finish();
+    if (clockEl) clockEl.textContent = timeLeft() + ' left';
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    app.textContent = ''; path = []; picked = null; clearInterval(ticker);
+    var today = W5Clock.today();
+    if (todayMode && date < today) {
+      var b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
+      var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + GAME + '/?d=' + today, today); };
+      b.appendChild(go); app.appendChild(b);
+    }
+    clockEl = el('span');
+    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: GAME + ' #' + puzzle.n + (prog.reuse ? ' \u00b7 reuse on' : '') }), clockEl]));
+    wordEl = el('div', { 'class': 'gr-word', 'aria-live': 'polite' });
+    boardEl = el('div', { 'class': 'gr-board', 'aria-label': 'letter grid' });
+    infoEl = el('div', { 'class': 'gr-info', 'aria-live': 'polite' });
+    actionEl = el('div', { 'class': 'gr-actions' });
+    listEl = el('div', { 'class': 'gr-list', 'aria-label': 'words found' });
+    [wordEl, el('div', { 'class': 'c5-boardbox' }, [boardEl]), infoEl, actionEl, listEl].forEach(function (e) { app.appendChild(e); });
+    drawBoard(); drawStatus(); listen();
+    if (prog.ends && !prog.done) { tick(); ticker = setInterval(tick, 500); }
+    else clockEl.textContent = prog.done ? 'finished' : W5Grid.HOURS + ' hours from your first word';
+  }
+  function drawBoard() {
+    boardEl.textContent = '';
+    for (var i = 0; i < prog.cells.length; i++) {
+      var on = path.indexOf(i) >= 0 || picked === i;
+      boardEl.appendChild(el('button', { type: 'button', 'class': 'gr-tile' + (on ? ' on' : ''), 'data-i': String(i), text: prog.cells[i],
+        'aria-label': prog.cells[i] + ', row ' + (Math.floor(i / W5Grid.SIZE) + 1) + ' column ' + (i % W5Grid.SIZE + 1) }));
+    }
+  }
+  function allWords() { return W5Grid.find(prog.cells, words, prog.reuse); }
+  var total = null;
+  function drawStatus() {
+    actionEl.textContent = ''; listEl.textContent = '';
+    if (!prog.ready) { // plan5 before play: make your swaps
+      var left = puzzle.s - prog.swaps;
+      infoEl.textContent = 'plan first: ' + puzzle.s + (puzzle.s === 1 ? ' swap' : ' swaps') + ' today, ' + left + ' left. drag or tap two tiles.';
+      button('start playing', function () { prog.ready = true; prog.startedDate = prog.playedDate = W5Clock.today(); total = null; save(); render(); });
+      if (prog.swaps) button('undo swaps', function () { prog.cells = W5Marks.rot13(puzzle.g); prog.swaps = 0; save(); render(); });
+      return;
+    }
+    if (total === null || total.cells !== prog.cells || total.reuse !== prog.reuse) total = { cells: prog.cells, reuse: prog.reuse, list: allWords() };
+    var n = prog.found.length, pts = W5Grid.score(n, target());
+    infoEl.textContent = 'words ' + n + ' of ' + total.list.length + ' \u00b7 points ' + pts + (prog.done ? '' : ' \u00b7 next point at ' + W5Grid.nextAt(n, target()));
+    if (prog.done) button('result', showResult);
+    else if (n) button('finish', function () { if (window.confirm('Finish now and bank ' + pts + ' point' + (pts === 1 ? '' : 's') + '? You cannot add more words afterwards.')) finish(); });
+    prog.found.slice().reverse().forEach(function (w) { listEl.appendChild(el('span', { text: w })); });
+  }
+  function button(label, fn) { var b = el('button', { type: 'button', 'class': 'w5-btn', text: label }); b.onclick = fn; actionEl.appendChild(b); }
+  function note(t) { if (wordEl) wordEl.textContent = t; }
+
+  // ---------- input ----------
+  // Swipe: press on a tile, drag through its neighbours, lift. There is no backing up: with reuse on,
+  // going back to the last-but-one tile adds it again. To give up, slide off the board and lift.
+  function listen() {
+    var down = null, moved = false, off = false;
+    function tileAt(e, strict) {
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      hit = hit && hit.closest('.gr-tile');
+      if (!hit || !boardEl.contains(hit)) return null;
+      if (strict) { // only the middle of a tile counts, so diagonals don't clip corners
+        var r = hit.getBoundingClientRect(), dx = e.clientX - r.x - r.width / 2, dy = e.clientY - r.y - r.height / 2;
+        if (dx * dx + dy * dy > r.width * r.width * 0.16) return null;
+      }
+      return Number(hit.getAttribute('data-i'));
+    }
+    function spell() { return path.map(function (i) { return prog.cells[i]; }).join(''); }
+    function mark() { Array.prototype.forEach.call(boardEl.children, function (t, i) { t.classList.toggle('on', path.indexOf(i) >= 0 || picked === i); }); }
+
+    boardEl.onpointerdown = function (e) {
+      var i = tileAt(e, false);
+      if (i === null || e.button || prog.done) return;
+      e.preventDefault(); boardEl.setPointerCapture(e.pointerId);
+      down = i; moved = false; off = false;
+      if (prog.ready) { path = [i]; note(spell()); mark(); }
+    };
+    boardEl.onpointermove = function (e) {
+      if (down === null) return;
+      var box = boardEl.getBoundingClientRect(), pad = 24;
+      off = e.clientX < box.left - pad || e.clientX > box.right + pad || e.clientY < box.top - pad || e.clientY > box.bottom + pad;
+      var i = tileAt(e, true);
+      if (i !== null && i !== down) moved = true;
+      if (!prog.ready || i === null || path.length >= W5Grid.LENGTH) return;
+      if (W5Grid.canStep(path, i, prog.reuse) && path[path.length - 1] !== i) { path.push(i); note(spell()); mark(); }
+    };
+    boardEl.onpointerup = function (e) {
+      if (down === null) return;
+      var from = down; down = null;
+      if (!prog.ready) return planTouch(from, moved ? tileAt(e, false) : null);
+      var w = spell(), n = path.length; path = []; mark();
+      if (off || n < 2) return note('');
+      submit(w);
+    };
+    boardEl.onpointercancel = function () { down = null; path = []; mark(); note(''); };
+  }
+  // plan5: drag one tile onto another, or tap one and then the other
+  function planTouch(from, to) {
+    var a = from, b = to;
+    if (b === null) {
+      if (picked === null) { picked = a; return drawBoard(); }
+      if (picked === a) { picked = null; return drawBoard(); }
+      b = a; a = picked;
+    }
+    picked = null;
+    if (a === b || prog.cells[a] === prog.cells[b]) return drawBoard();
+    if (prog.swaps >= puzzle.s) { drawBoard(); return note('no swaps left. undo to change them.'); }
+    var t = prog.cells.split(''), x = t[a]; t[a] = t[b]; t[b] = x;
+    prog.cells = t.join(''); prog.swaps++; save(); drawBoard(); drawStatus(); note('');
+  }
+  function submit(w) {
+    if (prog.ends && W5Clock.now() >= prog.ends) return finish();
+    if (w.length < W5Grid.LENGTH) return note(w + ' \u00b7 five letters needed');
+    if (!allowed.has(w)) return note(w + ' \u00b7 not accepted');
+    if (prog.found.indexOf(w) >= 0) return note(w + ' \u00b7 already found');
+    if (!prog.startedDate) prog.startedDate = W5Clock.today(); // a streak day must be STARTED on its own day
+    prog.playedDate = W5Clock.today();
+    var first = !prog.ends;
+    if (first) prog.ends = W5Clock.now() + W5Grid.HOURS * 3600000;
+    prog.found.push(w); prog.score = W5Grid.score(prog.found.length, target()); save();
+    if (first) { tick(); ticker = setInterval(tick, 500); }
+    drawStatus(); note(w + ' \u2713');
+    if (prog.found.length === total.list.length) finish(); // every word found
+  }
+
+  // ---------- result and sharing ----------
+  var resultPanel;
+  function shareText() {
+    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
+      prog.found.length + ' of ' + total.list.length + ' words' + (prog.reuse ? ' (reuse on)' : ''),
+      'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
+  }
+  function showResult() {
+    resultPanel = resultPanel || W5Shell.panel('result');
+    var b = resultPanel.body, now = W5Stats.currentStreak(stats, W5Clock.today()), list = total.list;
+    b.textContent = '';
+    b.appendChild(el('p', { text: prog.found.length + ' of ' + list.length + ' words. target ' + target() + ' everyday words = 10 points.' }));
+    if (PLAN) { // compare like with like: everyday words in the dealt grid, yours, and the best possible
+      var line = el('p'), reuse = prog.reuse, cells = prog.cells;
+      b.appendChild(line);
+      W5Shell.loadCheckLists().then(function (sets) {
+        var mine = W5Grid.find(cells, W5Grid.trie(Array.from(sets.answers)), reuse).length;
+        line.textContent = 'everyday words in the grid: ' + target() + ' as dealt, ' + mine + ' after your swaps, ' + puzzle.b[reuse ? 1 : 0] + ' with the best possible swapping.';
+      }, function () {});
+    }
+    var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
+      : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
+    b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
+    b.appendChild(el('pre', { text: shareText() }));
+    var btn = el('button', { type: 'button', 'class': 'w5-btn', text: 'copy to share' });
+    btn.onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
+    };
+    b.appendChild(btn);
+    var missed = list.filter(function (w) { return prog.found.indexOf(w) < 0; });
+    if (missed.length) {
+      b.appendChild(el('p', { text: 'words you missed:' }));
+      b.appendChild(el('div', { 'class': 'gr-missed', text: missed.join(' ') }));
+    }
+    resultPanel.open();
+  }
+  function shareFromMenu() {
+    if (prog && prog.done) return showResult();
+    note('finish the puzzle to share it');
+  }
+
+  // ---------- leaving, archive, help ----------
+  var archivePanelClose = null;
+  function leave(url, target) {
+    if (target === date) { if (archivePanelClose) archivePanelClose(); return; }
+    if (prog && prog.startedDate && !prog.done) {
+      if (!window.confirm('Leave this puzzle? It is saved and its clock keeps running, but it will no longer count towards your streak.')) return;
+      prog.abandoned = true; save();
+    }
+    location.href = url;
+  }
+  function archiveBody(body, close) {
+    archivePanelClose = close;
+    if (!meta) { body.textContent = 'loading\u2026'; return; }
+    finishExpired();
+    var s = W5Stats.load(GAME);
+    W5Archive.render(body, {
+      start: meta.start, today: W5Clock.today(), current: date,
+      status: function (d) {
+        var p = W5Stats.getProgress(s, d);
+        if (!p || !p.startedDate) return { text: '', done: false };
+        return { text: p.done ? p.score + ' pts' : 'in progress', done: p.done };
+      },
+      onOpen: function (d) { leave(ROOT + GAME + '/?d=' + d, d); }
+    });
+  }
+  function helpBody(body) {
+    var text = ['Find five-letter words by swiping through touching tiles, in any of eight directions. Lift to enter the word. A wrong swipe costs nothing: there is no backing up, just swipe again (slide off the board to give up a swipe).',
+      'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
+      'A tile can be used in as many different words as you like. Reuse letters (menu) also lets one word return to a tile, but never twice in a row: one E spells lever, not levee. It is fixed once you start.',
+      'Score: 1 point for every 10% of the target. The target is the number of everyday words hidden in the grid, so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points or more counts as a win.',
+      'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
+      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.'];
+    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. The target comes from the grid as dealt, so a good plan earns extra points.');
+    text.forEach(function (t) { body.appendChild(el('p', { text: t })); });
+  }
+})();

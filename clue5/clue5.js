@@ -66,7 +66,7 @@
       var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + 'clue5/?d=' + today, today); };
       b.appendChild(go); app.appendChild(b);
     }
-    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: 'Clue5 #' + puzzle.n + ' \u00b7 ' + date }), el('span', { text: 'par ' + puzzle.p })]));
+    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: 'clue5 #' + puzzle.n + ' \u00b7 ' + date }), el('span', { text: 'par ' + puzzle.p })]));
     rowsEl = el('div', { 'class': 'c5-board', role: 'grid', 'aria-label': 'guesses' });
     toastEl = el('div', { 'class': 'c5-toast', 'aria-live': 'polite' });
     keysEl = el('div', { 'class': 'c5-keys' });
@@ -149,7 +149,7 @@
   var resultPanel;
   function shareText() {
     var lines = prog.guesses.map(function (g) { return W5Marks.feedback(g, answer).replace(/g/g, '\ud83d\udfe9').replace(/y/g, '\ud83d\udfe7').replace(/x/g, '\u2b1b'); });
-    return ['Clue5 #' + puzzle.n + '  ' + (prog.won ? prog.guesses.length : 'X') + '/' + MAX + '  (par ' + puzzle.p + ')'].concat(lines, ['https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date]).join('\n');
+    return ['clue5 #' + puzzle.n + '  ' + (prog.won ? prog.guesses.length : 'X') + '/' + MAX + '  (par ' + puzzle.p + ')'].concat(lines, ['https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date]).join('\n');
   }
   function showResult() {
     resultPanel = resultPanel || W5Shell.panel('result');

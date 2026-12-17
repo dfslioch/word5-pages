@@ -2,20 +2,32 @@
   "games": [
     {
       "id": "clue5",
-      "name": "Clue5",
+      "name": "clue5",
       "blurb": "guess the hidden word in six tries",
       "status": "beta"
     },
     {
       "id": "hash5",
-      "name": "Hash5",
+      "name": "hash5",
       "blurb": "swap letters to make four words",
       "status": "beta"
     },
     {
       "id": "mesh5",
-      "name": "Mesh5",
+      "name": "mesh5",
       "blurb": "swap letters to make six words",
+      "status": "beta"
+    },
+    {
+      "id": "grid5",
+      "name": "grid5",
+      "blurb": "trace words through a grid of letters",
+      "status": "beta"
+    },
+    {
+      "id": "plan5",
+      "name": "plan5",
+      "blurb": "swap first, then find the most words",
       "status": "beta"
     }
   ]

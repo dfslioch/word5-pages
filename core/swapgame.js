@@ -2,7 +2,7 @@
 // The browser only READS prebuilt puzzle files; nothing is generated here.
 (function () {
   'use strict';
-  var GAME = document.body.getAttribute('data-game'), NAME = GAME.charAt(0).toUpperCase() + GAME.slice(1);
+  var GAME = document.body.getAttribute('data-game');
   var sh = W5Swap.SHAPES[GAME], ROOT = W5Shell.root, PZ = ROOT + 'puzzles/' + GAME + '/';
   var app = document.getElementById('app'), el = W5Shell.el;
   var meta, date, puzzle, solution, stats, prog, selected = null, boardEl, leftEl, actionEl;
@@ -64,7 +64,7 @@
       var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + GAME + '/?d=' + today, today); };
       b.appendChild(go); app.appendChild(b);
     }
-    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: NAME + ' #' + puzzle.n + ' \u00b7 ' + date }), el('span', { text: 'limit ' + limit() + ' swaps' })]));
+    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: GAME + ' #' + puzzle.n + ' \u00b7 ' + date }), el('span', { text: 'limit ' + limit() + ' swaps' })]));
     boardEl = el('div', { 'class': 'sw-board', 'aria-label': 'board' });
     leftEl = el('div', { 'class': 'sw-left', 'aria-live': 'polite' });
     actionEl = el('div');
@@ -141,7 +141,7 @@
       rows.push(line);
     }
     while (rows.length && rows[0] === '\u2b1c\u2b1c\u2b1c\u2b1c\u2b1c') rows.shift();
-    var head = NAME + ' #' + puzzle.n + '  ' + (prog.won ? prog.score + ' swap' + (prog.score === 1 ? '' : 's') + ' to spare' : 'not solved');
+    var head = GAME + ' #' + puzzle.n + '  ' + (prog.won ? prog.score + ' swap' + (prog.score === 1 ? '' : 's') + ' to spare' : 'not solved');
     return [head].concat(rows, ['https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date]).join('\n');
   }
   function showResult() {

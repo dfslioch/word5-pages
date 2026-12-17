@@ -106,3 +106,15 @@ footer a { color: var(--palette-teal); }
 .sw-tile.dragging { z-index: 5; pointer-events: none; box-shadow: 0 6px 16px rgba(0,0,0,.35); cursor: grabbing; }
 .sw-left { text-align: center; font-weight: 700; font-size: 1.15rem; padding: var(--space-2) 0; }
 .sw-left + div { text-align: center; }
+
+/* ---- letter grids (grid5, plan5) ---- */
+.gr-word { min-height: 1.8rem; text-align: center; font-weight: 700; font-size: 1.25rem; text-transform: uppercase; }
+.gr-board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; touch-action: none; user-select: none;
+            width: min(100%, 24rem); width: min(100cqw, 100cqh, 24rem); aspect-ratio: 1; container-type: inline-size; }
+.gr-tile { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #e4e4e4; color: var(--ink); font: inherit;
+           font-size: 1.75rem; font-size: min(2rem, 10cqw); font-weight: 700; text-transform: uppercase; cursor: pointer; }
+.gr-tile.on { background: var(--palette-teal); color: var(--white); }
+.gr-info { text-align: center; font-weight: 700; padding: var(--space-2) 0; }
+.gr-actions { display: flex; justify-content: center; gap: var(--space-3); min-height: 2.4rem; }
+.gr-list { height: 4.2rem; flex: none; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); text-transform: uppercase; font-size: .9rem; }
+.gr-missed { max-height: 10rem; overflow: auto; text-transform: uppercase; font-size: .9rem; word-spacing: .4em; line-height: 1.8; }

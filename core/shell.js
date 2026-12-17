@@ -86,7 +86,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-17 · 02306f72f3';
+  var VERSION = '2026-12-17 · 3bc82c8e62';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -158,6 +158,7 @@
         else archive.body.textContent = 'Earlier puzzles will appear here once this game launches.';
         archive.open();
       });
+      (opts.menu || []).forEach(function (m) { item(m.label, m.fn); }); // a game's own menu entries
       if (opts.onShare) item('share result', opts.onShare); // the play screen itself has no share button
       item('help', function () {
         help.body.textContent = '';
@@ -228,5 +229,5 @@
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
 
-  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, panel: panel, el: el };
+  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el };
 })();
