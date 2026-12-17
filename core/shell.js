@@ -42,7 +42,7 @@
     // Header + hamburger menu
     var burger = el('button', { 'class': 'w5-burger', type: 'button', 'aria-label': 'menu', 'aria-expanded': 'false', text: '\u2630' });
     var menu = el('nav', { 'class': 'w5-menu', 'aria-label': 'menu' });
-    var header = el('header', { 'class': 'w5-header' }, [burger, el('h1', { text: opts.title || 'word5' }), menu]);
+    var header = el('header', { 'class': 'w5-header' }, [burger, el('h1', { text: opts.title || 'word5' }), el('img', { src: ROOT + 'icons/icon-64.png', alt: 'word5', width: '36', height: '36' }), menu]);
     header.style.position = 'sticky';
     document.body.insertBefore(header, document.body.firstChild);
 
