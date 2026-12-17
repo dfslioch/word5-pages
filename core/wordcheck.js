@@ -5,10 +5,10 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var TEXT = {
-    answer: 'can be an answer.',
-    guess: 'is accepted as a guess only. it is never an answer.',
-    excluded: 'is excluded. word5 does not accept it.',
-    unknown: 'is not in the word5 dictionary.'
+    answer: 'is in the dictionary and is an acceptable answer.',
+    guess: 'is in the dictionary but is excluded from answers. you can still guess it.',
+    excluded: 'is in the dictionary but is excluded. word5 does not accept it.',
+    unknown: 'is not in the dictionary.'
   };
   // sets = { allowed, answers, excluded } (Sets of five-letter words)
   function verdict(w, sets) {
