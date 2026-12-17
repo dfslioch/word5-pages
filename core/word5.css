@@ -129,3 +129,6 @@ footer a { color: var(--palette-teal); }
 .gr-reuse { font: inherit; border: 1px solid var(--palette-teal); border-radius: var(--radius-sm); background: none; color: var(--ink); padding: 0 var(--space-2); cursor: pointer; }
 .gr-reuse.on { background: var(--accent-orange); border-color: var(--accent-orange); color: var(--on-accent); }
 .gr-reuse:disabled { cursor: default; border-style: dashed; opacity: .85; }
+/* grid games stack from the top: the board's box is only as tall as the board (and shrinks on short screens),
+   so the buttons and word list sit right under it and any spare room is at the bottom */
+.gr-box { flex: 0 1 min(100vw - 2 * var(--space-2), 24rem); align-items: flex-start; }

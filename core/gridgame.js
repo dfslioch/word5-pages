@@ -126,7 +126,7 @@
     infoEl = el('div', { 'class': 'gr-info', 'aria-live': 'polite' });
     actionEl = el('div', { 'class': 'gr-actions' });
     listEl = el('div', { 'class': 'gr-list', 'aria-label': 'words found' });
-    [wordEl, el('div', { 'class': 'c5-boardbox' }, [boardEl]), infoEl, actionEl, listEl].forEach(function (e) { app.appendChild(e); });
+    [wordEl, el('div', { 'class': 'c5-boardbox gr-box' }, [boardEl]), infoEl, actionEl, listEl].forEach(function (e) { app.appendChild(e); });
     drawBoard(); drawStatus(); listen();
     if (prog.ends && !prog.done) { tick(); ticker = setInterval(tick, 500); }
     else clockEl.textContent = prog.done ? 'finished' : W5Grid.HOURS + ' hours from your first word';
