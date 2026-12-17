@@ -37,7 +37,8 @@
       var p = document.createElement('p'); p.textContent = g.blurb;
       var i = document.createElement('img'); i.className = 'w5-icon'; i.src = 'icons/games/' + g.id + '.svg'; i.alt = ''; i.width = i.height = 44;
       a.appendChild(i); a.appendChild(h); a.appendChild(p);
-      if (g.status === 'soon') { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = 'coming soon'; a.appendChild(t); }
+      var tag = { soon: 'coming soon', beta: 'beta' }[g.status];
+      if (tag) { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = tag; h.appendChild(document.createTextNode(' ')); h.appendChild(t); }
       box.appendChild(a);
     });
   });

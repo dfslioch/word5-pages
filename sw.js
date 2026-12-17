@@ -2,9 +2,9 @@
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
 // A new worker does NOT take over by itself: it waits until the player taps "update"
 // (core/shell.js), which posts {type:'skipWaiting'}. Same method as Crappy Bird.
-const BUILD = '7d60463046';
+const BUILD = '101ae86ced';
 const CACHE = 'word5-' + BUILD;
-const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
+const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/swap.js', 'core/swapgame.js', 'hash5/', 'mesh5/', 'puzzles/hash5/index.json', 'puzzles/mesh5/index.json', 'icons/games/hash5.svg', 'icons/games/mesh5.svg', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
   'core/word5.css', 'brand/pagewallpaper.jpg', 'brand/logo-small.png', 'icons/games/clue5.svg', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/answers-v1.r13.txt', 'dict/excluded-v1.r13.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {

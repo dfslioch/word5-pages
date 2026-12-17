@@ -5,6 +5,18 @@
       "name": "Clue5",
       "blurb": "guess the hidden word in six tries",
       "status": "live"
+    },
+    {
+      "id": "hash5",
+      "name": "Hash5",
+      "blurb": "swap letters to make four words",
+      "status": "beta"
+    },
+    {
+      "id": "mesh5",
+      "name": "Mesh5",
+      "blurb": "swap letters to make six words",
+      "status": "beta"
     }
   ]
 }
