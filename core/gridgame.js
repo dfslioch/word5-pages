@@ -149,8 +149,9 @@
     if (!prog.ready) { // plan5 before play: make your swaps
       var left = puzzle.s - prog.swaps;
       infoEl.textContent = 'plan first: ' + puzzle.s + (puzzle.s === 1 ? ' swap' : ' swaps') + ' today, ' + left + ' left. drag or tap two tiles.';
-      button('start playing', function () { prog.ready = true; prog.startedDate = prog.playedDate = W5Clock.today(); total = null; save(); render(); });
-      if (prog.swaps) button('undo swaps', function () { prog.cells = W5Marks.rot13(puzzle.g); prog.swaps = 0; save(); render(); });
+      button('confirm', function () { prog.ready = true; prog.startedDate = prog.playedDate = W5Clock.today(); total = null; save(); render(); });
+      // always drawn, so the buttons never shift; only usable once there is a swap to undo
+      button('undo swap', undoSwap).disabled = !prog.swaps;
       return;
     }
     if (total === null || total.cells !== prog.cells || total.reuse !== prog.reuse) total = { cells: prog.cells, reuse: prog.reuse, list: allWords() };
@@ -184,7 +185,7 @@
     boardEl.parentNode.appendChild(r);
     clearTimeout(remarkTimer); remarkTimer = setTimeout(function () { r.remove(); }, 2500);
   }
-  function button(label, fn) { var b = el('button', { type: 'button', 'class': 'w5-btn', text: label }); b.onclick = fn; actionEl.appendChild(b); }
+  function button(label, fn) { var b = el('button', { type: 'button', 'class': 'w5-btn', text: label }); b.onclick = fn; actionEl.appendChild(b); return b; }
   function note(t) { if (wordEl) wordEl.textContent = t; }
 
   // ---------- input ----------
@@ -243,7 +244,16 @@
     if (a === b || prog.cells[a] === prog.cells[b]) return drawBoard();
     if (prog.swaps >= puzzle.s) { drawBoard(); return note('no swaps left'); }
     var t = prog.cells.split(''), x = t[a]; t[a] = t[b]; t[b] = x;
-    prog.cells = t.join(''); prog.swaps++; save(); drawBoard(); drawStatus(); note('');
+    prog.cells = t.join(''); prog.swaps++; (prog.history = prog.history || []).push([a, b]); save(); drawBoard(); drawStatus(); note('');
+  }
+  // one step at a time: swap the last pair back
+  function undoSwap() {
+    var last = (prog.history || []).pop();
+    if (last) {
+      var t = prog.cells.split(''), x = t[last[0]]; t[last[0]] = t[last[1]]; t[last[1]] = x;
+      prog.cells = t.join(''); prog.swaps--;
+    } else { prog.cells = W5Marks.rot13(puzzle.g); prog.swaps = 0; } // swaps saved before steps were kept
+    save(); render();
   }
   function submit(w) {
     if (prog.ends && W5Clock.now() >= prog.ends) return finish();

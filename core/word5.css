@@ -131,3 +131,5 @@ footer a { color: var(--palette-teal); }
 /* grid games stack from the top: the board's box is only as tall as the board (and shrinks on short screens),
    so the buttons and word list sit right under it and any spare room is at the bottom */
 .gr-box { flex: 0 1 min(100vw - 2 * var(--space-2), 24rem); align-items: flex-start; }
+.gr-actions .w5-btn:disabled { opacity: .4; cursor: default; }
+.gr-actions .w5-btn { white-space: nowrap; padding-left: var(--space-3); padding-right: var(--space-3); }
