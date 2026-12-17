@@ -3,8 +3,7 @@
 (function () {
   'use strict';
   var ROOT = new URL('../', document.currentScript.src).href; // site root, wherever the page sits
-  var LIST = 'v1';                                              // dictionary list version for the word check
-  var panelCount = 0;
+    var panelCount = 0;
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -23,14 +22,17 @@
     wrap.onclick = function (e) { if (e.target === wrap) hide(); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
     document.body.appendChild(wrap);
-    return { body: body, open: function () { wrap.classList.add('open'); close.focus(); } };
+    return { body: body, close: hide, open: function () { wrap.classList.add('open'); close.focus(); } };
   }
 
-  var allowed = null; // Set of valid words, loaded on first use
-  function loadAllowed() {
-    if (allowed) return Promise.resolve(allowed);
-    return fetch(ROOT + 'dict/allowed-' + LIST + '.txt').then(function (r) { return r.text(); })
-      .then(function (t) { allowed = new Set(t.split('\n').filter(Boolean)); return allowed; });
+  // Valid-word Sets, one per list version ('v1', ...), loaded on first use.
+  // A puzzle is always checked against the list version it was built with.
+  var allowed = {};
+  function loadAllowed(ver) {
+    ver = ver || 'v1';
+    if (!allowed[ver]) allowed[ver] = fetch(ROOT + 'dict/allowed-' + ver + '.txt').then(function (r) { return r.text(); })
+      .then(function (t) { return new Set(t.split('\n').filter(Boolean)); });
+    return allowed[ver];
   }
 
   function init(opts) {
@@ -55,9 +57,16 @@
     if (game) {
       var archive = panel('archive'), help = panel('help'), scores = panel('high scores');
       item('archive', function () {
-        archive.body.textContent = 'Earlier puzzles will appear here once this game launches.'; archive.open();
+        archive.body.textContent = '';
+        if (opts.onArchive) opts.onArchive(archive.body, function () { archive.close(); });
+        else archive.body.textContent = 'Earlier puzzles will appear here once this game launches.';
+        archive.open();
       });
-      item('help', function () { help.body.textContent = opts.help || 'Help for this game is coming soon.'; help.open(); });
+      item('help', function () {
+        help.body.textContent = '';
+        if (opts.onHelp) opts.onHelp(help.body); else help.body.textContent = opts.help || 'Help for this game is coming soon.';
+        help.open();
+      });
       item('high scores', function () {
         var s = W5Stats.load(game), cur = W5Stats.currentStreak(s, W5Clock.today());
         var rows = [['played', s.played], ['won', s.wins], ['current streak', cur.streak], ['best streak', s.bestStreak],
@@ -96,5 +105,5 @@
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
 
-  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed };
+  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, panel: panel, el: el };
 })();

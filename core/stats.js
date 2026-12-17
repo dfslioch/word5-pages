@@ -15,7 +15,8 @@
   function blank() {
     return { v: 1, played: 0, wins: 0, archivePlayed: 0, archiveWins: 0,
              streak: 0, bestStreak: 0, accumulator: 0, bestAccumulator: 0,
-             lastStreakDate: null, results: {} /* puzzleDate -> score, own-day plays only */ };
+             lastStreakDate: null, results: {} /* puzzleDate -> score, own-day plays only */,
+             progress: {} /* puzzleDate -> { startedDate, guesses: [...], done, won, score } so a refresh restores the game */ };
   }
 
   // r = { puzzleDate, startedDate, won, score }  (all dates "YYYY-MM-DD", UTC)
@@ -44,6 +45,10 @@
     return gap <= 1 ? { streak: stats.streak, accumulator: stats.accumulator } : { streak: 0, accumulator: 0 };
   }
 
+  // Per-puzzle progress lives in the same localStorage object as the stats.
+  function getProgress(stats, puzzleDate) { return (stats.progress || {})[puzzleDate] || null; }
+  function withProgress(stats, puzzleDate, p) { var s = JSON.parse(JSON.stringify(stats)); s.progress = s.progress || {}; s.progress[puzzleDate] = p; return s; }
+
   function key(game) { return 'word5.stats.' + game; }
   function load(game) {
     try { var t = localStorage.getItem(key(game)); return t ? Object.assign(blank(), JSON.parse(t)) : blank(); }
@@ -51,5 +56,5 @@
   }
   function save(game, stats) { try { localStorage.setItem(key(game), JSON.stringify(stats)); } catch (e) {} }
 
-  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, load: load, save: save };
+  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, getProgress: getProgress, withProgress: withProgress, load: load, save: save };
 });
