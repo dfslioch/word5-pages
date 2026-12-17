@@ -111,7 +111,7 @@ footer a { color: var(--palette-teal); }
 .gr-word { min-height: 1.8rem; text-align: center; font-weight: 700; font-size: 1.25rem; text-transform: uppercase; }
 .gr-board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; touch-action: none; user-select: none;
             width: min(100%, 24rem); width: min(100cqw, 100cqh, 24rem); aspect-ratio: 1; container-type: inline-size; }
-.gr-tile { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #e4e4e4; color: var(--ink); font: inherit;
+.gr-tile { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: #e4e4e4; color: var(--ink); font: inherit;
            font-size: 1.75rem; font-size: min(2rem, 10cqw); font-weight: 700; text-transform: uppercase; cursor: pointer; }
 .gr-tile.on { background: var(--palette-teal); color: var(--white); }
 .gr-info { text-align: center; font-weight: 700; padding: var(--space-2) 0; }
