@@ -1,0 +1,30 @@
+/* word5 shared styles. Colours and type come from the Slioch brand tokens (brand/brand.css). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--surface); color: var(--ink); font-family: var(--font-sans); line-height: 1.4; min-height: 100vh; }
+.w5-header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+             background: var(--cyan); color: var(--white); position: sticky; top: 0; z-index: 10; }
+.w5-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; text-transform: lowercase; flex: 1; }
+.w5-burger { background: none; border: 0; color: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.w5-burger:focus-visible, .w5-menu button:focus-visible, .w5-card:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
+.w5-menu { position: absolute; top: 100%; left: var(--space-3); min-width: 14rem; background: var(--surface); color: var(--ink);
+           border-radius: var(--radius-md); border: 1px solid var(--palette-teal); padding: var(--space-2); display: none; }
+.w5-menu.open { display: block; }
+.w5-menu button, .w5-menu a { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--ink); font: inherit;
+           padding: var(--space-3); border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; }
+.w5-menu button:hover, .w5-menu a:hover { background: rgba(0, 108, 103, .12); }
+main { max-width: 40rem; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.w5-grid { display: grid; gap: var(--space-4); }
+.w5-card { display: block; padding: var(--space-4); border: 1px solid var(--palette-teal); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; }
+.w5-card h2 { margin: 0 0 var(--space-1); text-transform: lowercase; }
+.w5-card p { margin: 0; color: var(--text-muted); }
+.w5-tag { display: inline-block; margin-top: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--accent-orange); color: var(--on-accent); font-size: .8rem; }
+.w5-panel { position: fixed; inset: 0; background: rgba(0, 51, 52, .6); display: none; align-items: center; justify-content: center; z-index: 20; padding: var(--space-4); }
+.w5-panel.open { display: flex; }
+.w5-panel > div { background: var(--surface); color: var(--ink); border-radius: var(--radius-md); padding: var(--space-4); max-width: 30rem; width: 100%; max-height: 85vh; overflow: auto; }
+.w5-panel h2 { margin-top: 0; text-transform: lowercase; }
+.w5-panel input { font: inherit; padding: var(--space-2); width: 10rem; text-transform: lowercase; }
+.w5-panel .w5-close { float: right; }
+.w5-panel table { border-collapse: collapse; width: 100%; } .w5-panel td { padding: var(--space-1) var(--space-2); border-bottom: 1px solid rgba(0,0,0,.1); }
+footer { text-align: center; color: var(--text-muted); font-size: .85rem; padding: var(--space-5) var(--space-4); }
+footer a { color: var(--palette-teal); }

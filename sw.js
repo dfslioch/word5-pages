@@ -1,0 +1,23 @@
+// word5 service worker. BUILD is stamped by scripts/publish-pages.js on every
+// deploy, so each deploy gets a fresh cache and old caches are deleted.
+const BUILD = '73d76e6447';
+const CACHE = 'word5-' + BUILD;
+const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/shell.js',
+  'core/word5.css', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('word5-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+// Network first, fall back to cache: a deploy shows up straight away when online,
+// and everything still works offline.
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok && new URL(e.request.url).origin === location.origin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});

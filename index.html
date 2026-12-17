@@ -4,22 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>word5</title>
+<meta name="theme-color" content="#00494a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="brand/brand.css">
-<style>
-  html, body { margin: 0; height: 100%; }
-  body { background: var(--surface); color: var(--ink); font-family: var(--font-sans);
-         display: flex; align-items: center; justify-content: center; text-align: center; }
-  main { padding: var(--space-5); max-width: 32rem; }
-  h1 { font-size: 3rem; margin: 0 0 var(--space-3); text-transform: lowercase; }
-  p  { font-size: 1.125rem; margin: 0 0 var(--space-4); }
-  img { width: min(260px, 70vw); height: auto; }
-</style>
+<link rel="stylesheet" href="core/word5.css">
 </head>
 <body>
 <main>
-  <h1>word5</h1>
-  <p>daily five-letter word games. coming soon.</p>
-  <img src="brand/logos/horizontal/slioch-logo-colour-4444x600.png" alt="slioch//software">
+  <p>daily five-letter word games. one new puzzle each game every day.</p>
+  <div class="w5-grid" id="games"></div>
 </main>
+<footer>slioch//software</footer>
+<script src="core/clock.js"></script>
+<script src="core/stats.js"></script>
+<script src="core/shell.js"></script>
+<script>
+  W5Shell.init({ title: 'word5' });
+  // Game list comes from games.json, so adding a game is a folder plus one entry there.
+  fetch('games.json').then(function (r) { return r.json(); }).then(function (data) {
+    var box = document.getElementById('games');
+    data.games.forEach(function (g) {
+      var a = document.createElement('a'); a.className = 'w5-card'; a.href = g.id + '/';
+      var h = document.createElement('h2'); h.textContent = g.name;
+      var p = document.createElement('p'); p.textContent = g.blurb;
+      a.appendChild(h); a.appendChild(p);
+      if (g.status === 'soon') { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = 'coming soon'; a.appendChild(t); }
+      box.appendChild(a);
+    });
+  });
+</script>
 </body>
 </html>
