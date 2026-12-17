@@ -132,6 +132,7 @@
     if (!allowed.has(cur)) return toast('not in the word list');
     if (!prog.startedDate) prog.startedDate = W5Clock.today(); // a streak day must be STARTED on its own day
     prog.guesses.push(cur);
+    prog.playedDate = W5Clock.today(); // the word check is off while this is under way
     var won = cur === answer; cur = '';
     if (won || prog.guesses.length >= MAX) {
       prog.done = true; prog.won = won;

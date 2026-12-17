@@ -85,6 +85,16 @@
     body.appendChild(pick); body.appendChild(out);
   }
 
+  function loadCheckLists(ver) {
+    ver = ver || 'v1';
+    function scrambled(name) {
+      return fetch(ROOT + 'dict/' + name + '-' + ver + '.r13.txt').then(function (r) { if (!r.ok) throw new Error(name); return r.text(); })
+        .then(function (t) { return new Set(t.split('\n').filter(Boolean).map(W5Marks.rot13)); });
+    }
+    return Promise.all([loadAllowed(ver), scrambled('answers'), scrambled('excluded')])
+      .then(function (l) { return { allowed: l[0], answers: l[1], excluded: l[2] }; });
+  }
+
   function init(opts) {
     opts = opts || {};
     var game = opts.game || null;
@@ -140,18 +150,36 @@
     }
 
     // Word check: settles "is that a word?" for every game with the one shared dictionary.
-    var check = panel('word check');
-    item('word check', function () {
-      var input = el('input', { type: 'text', maxlength: '5', 'aria-label': 'five-letter word', autocomplete: 'off', autocapitalize: 'none' });
-      var out = el('p', { 'aria-live': 'polite' });
-      input.oninput = function () {
-        var w = input.value.trim().toLowerCase();
-        if (w.length !== 5) { out.textContent = ''; return; }
-        loadAllowed().then(function (set) { out.textContent = w + (set.has(w) ? ' is in the word5 dictionary' : ' is not in the word5 dictionary'); });
-      };
-      check.body.textContent = ''; check.body.appendChild(el('p', { text: 'type a five-letter word to see whether word5 accepts it.' }));
-      check.body.appendChild(input); check.body.appendChild(out); check.open(); input.focus();
-    });
+    // Entry page only, not in the game menus.
+    if (!game) {
+      // It is off while a challenge is under way, because it says which words can be answers.
+      var check = panel('word check');
+      function busy() {
+        var games = W5Backup.collect(localStorage), today = W5Clock.today();
+        return Object.keys(games).some(function (g) {
+          var p = games[g].progress || {};
+          return Object.keys(p).some(function (d) { return W5WordCheck.underWay(p[d], d, today); });
+        });
+      }
+      item('word check', function () {
+        var off = 'word check is off while a challenge is under way. finish it first.';
+        check.body.textContent = '';
+        if (busy()) { check.body.appendChild(el('p', { text: off })); check.open(); return; }
+        var input = el('input', { type: 'text', maxlength: '5', 'aria-label': 'five-letter word', autocomplete: 'off', autocapitalize: 'none' });
+        var out = el('p', { 'aria-live': 'polite' });
+        input.oninput = function () {
+          var w = input.value.trim().toLowerCase();
+          out.textContent = '';
+          if (w.length !== 5) return;
+          if (busy()) { out.textContent = off; return; } // one may have been started in another tab
+          loadCheckLists().then(function (sets) {
+            if (input.value.trim().toLowerCase() === w) out.textContent = w + ' ' + W5WordCheck.TEXT[W5WordCheck.verdict(w, sets)];
+          }, function () { out.textContent = 'could not load the dictionary. check your connection.'; });
+        };
+        check.body.appendChild(el('p', { text: 'type a five-letter word to see what word5 makes of it.' }));
+        check.body.appendChild(input); check.body.appendChild(out); check.open(); input.focus();
+      });
+    }
 
     var about = panel('about');
     item('about', function () {

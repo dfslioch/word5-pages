@@ -1543,7 +1543,6 @@ cooky
 cools
 cooly
 coomb
-coons
 coops
 coopt
 coots
@@ -1624,7 +1623,6 @@ crams
 crane
 crank
 crape
-craps
 crash
 crass
 crate
@@ -1710,7 +1708,6 @@ culpa
 culti
 cults
 cumin
-cunts
 cupel
 cupid
 cuppa
@@ -1927,7 +1924,6 @@ diced
 dicer
 dices
 dicey
-dicks
 dicky
 dicot
 dicta
@@ -2475,7 +2471,6 @@ farle
 farls
 farms
 faros
-farts
 fasts
 fatal
 fated
@@ -2808,7 +2803,6 @@ fruit
 frump
 fryer
 fubsy
-fucks
 fucus
 fudge
 fuels
@@ -4048,7 +4042,6 @@ kotow
 kraal
 kraft
 krait
-kraut
 kreep
 krill
 krona
@@ -5036,7 +5029,6 @@ niece
 nieve
 niffy
 nifty
-nigga
 nighs
 night
 nihil
@@ -6700,7 +6692,6 @@ shirk
 shirr
 shirt
 shist
-shits
 shiva
 shive
 shivs
