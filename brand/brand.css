@@ -1,0 +1,43 @@
+/* slioch//software brand tokens, version 1 (2026-11-22).
+   Copy this file into a project as brand/brand.css; do not link to it here.
+   Light is the default; set data-theme="dark" on <html> for the deep-cyan ground. */
+
+:root {
+  /* brand colours */
+  --cyan: #00494a;          /* Slioch 256 cyan: standard colourway, logo mark, text on light */
+  --cyan-deep: #003334;     /* dark ground */
+  --grey: #7f7c7c;          /* wordmark grey: logo / large display only, not body text */
+  --white: #ffffff;
+  --palette-teal: #006c67;  /* PMS 329: screen accent */
+  --palette-grey: #a1a1a5;  /* PMS Cool Grey 8: secondary text on dark only */
+  --accent-orange: #e4701e; /* PMS 159 */
+  --accent-sky: #56a0d5;    /* PMS 542 */
+  --on-accent: #111111;     /* text on orange or sky blue */
+
+  /* roles (light theme) */
+  --surface: #ffffff;
+  --ink: #00494a;           /* headings and body on --surface */
+  --text-muted: #656262;    /* secondary text on --surface (derived to reach 4.5:1) */
+
+  /* type */
+  --font-sans: "ITC Officina Sans", "Officina Sans", "Myriad Pro", "Segoe UI", Calibri, sans-serif;
+
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  /* radius */
+  --radius-mark: 7%;        /* rounded-square mark and icons: scales with the icon */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+[data-theme="dark"] {
+  --surface: #003334;
+  --ink: #ffffff;
+  --text-muted: #a1a1a5;
+}
