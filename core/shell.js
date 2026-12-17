@@ -62,6 +62,7 @@
         else archive.body.textContent = 'Earlier puzzles will appear here once this game launches.';
         archive.open();
       });
+      if (opts.onShare) item('share result', opts.onShare); // the play screen itself has no share button
       item('help', function () {
         help.body.textContent = '';
         if (opts.onHelp) opts.onHelp(help.body); else help.body.textContent = opts.help || 'Help for this game is coming soon.';

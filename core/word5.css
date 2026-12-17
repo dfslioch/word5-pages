@@ -59,8 +59,6 @@ footer a { color: var(--palette-teal); }
 .key.wide { max-width: 4rem; font-size: .8rem; }
 .key:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 1px; }
 .c5-toast { min-height: 1.5rem; text-align: center; font-weight: 700; }
-.c5-actions { text-align: center; margin-top: var(--space-2); }
-.c5-actions:empty { display: none; }
-.c5-actions button, .w5-btn { font: inherit; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 0; background: var(--palette-teal); color: var(--white); cursor: pointer; }
+.w5-btn { font: inherit; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 0; background: var(--palette-teal); color: var(--white); cursor: pointer; }
 .w5-archive a { display: flex; justify-content: space-between; padding: var(--space-2); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(0,0,0,.1); }
 .w5-archive a:hover { background: rgba(0, 108, 103, .12); }

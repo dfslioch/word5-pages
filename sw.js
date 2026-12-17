@@ -1,6 +1,6 @@
 // word5 service worker. BUILD is stamped by scripts/publish-pages.js on every
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
-const BUILD = '31469db166';
+const BUILD = '785255d25f';
 const CACHE = 'word5-' + BUILD;
 const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
   'core/word5.css', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];

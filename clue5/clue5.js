@@ -7,7 +7,7 @@
   var meta, date, puzzle, answer, allowed, stats, prog, cur = '', toastTimer;
   var todayMode = !new URLSearchParams(location.search).get('d');
 
-  W5Shell.init({ game: GAME, title: 'clue5', onHelp: helpBody, onArchive: archiveBody });
+  W5Shell.init({ game: GAME, title: 'clue5', onHelp: helpBody, onArchive: archiveBody, onShare: shareFromMenu });
 
   // ---------- start-up ----------
   W5Clock.sync(ROOT + 'games.json').then(function () {
@@ -71,8 +71,7 @@
     toastEl = el('div', { 'class': 'c5-toast', 'aria-live': 'polite' });
     keysEl = el('div', { 'class': 'c5-keys' });
     app.appendChild(el('div', { 'class': 'c5-boardbox' }, [rowsEl])); app.appendChild(toastEl); app.appendChild(keysEl);
-    app.appendChild(el('div', { 'class': 'c5-actions', id: 'actions' }));
-    drawBoard(); drawKeys(); drawActions();
+    drawBoard(); drawKeys();
     if (!window._c5keys) { window._c5keys = true; document.addEventListener('keydown', onKey); }
   }
 
@@ -114,12 +113,6 @@
     });
   }
 
-  function drawActions() {
-    var box = document.getElementById('actions'); box.textContent = '';
-    if (!prog.done) return;
-    var b = el('button', { type: 'button', text: 'share result' }); b.onclick = showResult; box.appendChild(b);
-  }
-
   // ---------- input ----------
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || !rowsEl || document.querySelector('.w5-panel.open')) return;
@@ -132,7 +125,7 @@
     else if (/^[a-zA-Z]$/.test(k) && cur.length < 5) cur += k.toLowerCase();
     drawBoard();
   }
-  function toast(t) { toastEl.textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 1800); }
+  function toast(t) { if (!toastEl) return; toastEl.textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 1800); }
 
   function submit() {
     if (cur.length < 5) return toast('not enough letters');
@@ -147,7 +140,7 @@
     stats = W5Stats.withProgress(stats, date, prog);
     if (prog.done) stats = W5Stats.recordResult(stats, { puzzleDate: date, startedDate: prog.abandoned ? 'abandoned' : prog.startedDate, won: won, score: prog.score });
     W5Stats.save(GAME, stats);
-    drawBoard(); drawKeys(); drawActions();
+    drawBoard(); drawKeys();
     if (prog.done) setTimeout(showResult, 600);
   }
 
@@ -169,6 +162,11 @@
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
     b.appendChild(btn); resultPanel.open();
+  }
+
+  function shareFromMenu() {
+    if (prog && prog.done) return showResult();
+    toast('finish the puzzle to share it');
   }
 
   // ---------- leaving a puzzle ----------
