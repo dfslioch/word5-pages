@@ -109,7 +109,7 @@ footer a { color: var(--palette-teal); }
 
 /* ---- letter grids (grid5, plan5) ---- */
 .gr-word { flex: none; height: 1.8rem; overflow: hidden; white-space: nowrap; /* a fixed height, so the board never jumps */ text-align: center; font-weight: 700; font-size: 1.25rem; text-transform: uppercase; }
-.gr-board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; touch-action: none; user-select: none;
+.gr-board { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); grid-template-rows: repeat(var(--n, 5), 1fr); gap: 6px; touch-action: none; user-select: none;
             width: min(100%, 24rem); width: min(100cqw, 100cqh, 24rem); aspect-ratio: 1; container-type: inline-size; }
 .gr-tile { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: #e4e4e4; color: var(--ink); font: inherit;
            font-size: 1.75rem; font-size: min(2rem, 10cqw); font-weight: 700; text-transform: uppercase; cursor: pointer; }
@@ -126,9 +126,8 @@ footer a { color: var(--palette-teal); }
 .gr-remark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 90%; text-align: center; pointer-events: none;
              background: var(--cyan); color: var(--white); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-weight: 700; font-size: 1.1rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); z-index: 5; }
 .gr-missed { max-height: 10rem; overflow: auto; text-transform: uppercase; font-size: .9rem; word-spacing: .4em; line-height: 1.8; }
-.gr-reuse { font: inherit; border: 1px solid var(--palette-teal); border-radius: var(--radius-sm); background: none; color: var(--ink); padding: 0 var(--space-2); cursor: pointer; }
+.gr-reuse { font: inherit; border: 1px solid var(--palette-teal); border-radius: var(--radius-sm); background: none; color: var(--ink); padding: 0 var(--space-2); }
 .gr-reuse.on { background: var(--accent-orange); border-color: var(--accent-orange); color: var(--on-accent); }
-.gr-reuse:disabled { cursor: default; border-style: dashed; opacity: .85; }
 /* grid games stack from the top: the board's box is only as tall as the board (and shrinks on short screens),
    so the buttons and word list sit right under it and any spare room is at the bottom */
 .gr-box { flex: 0 1 min(100vw - 2 * var(--space-2), 24rem); align-items: flex-start; }
