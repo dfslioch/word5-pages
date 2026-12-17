@@ -114,6 +114,11 @@ footer a { color: var(--palette-teal); }
 .gr-tile { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: #e4e4e4; color: var(--ink); font: inherit;
            font-size: 1.75rem; font-size: min(2rem, 10cqw); font-weight: 700; text-transform: uppercase; cursor: pointer; }
 .gr-tile.on { background: var(--palette-teal); color: var(--white); }
+.gr-tile.s1 { background: #38a29d; }
+.gr-tile.s2 { background: #1c8782; }
+.gr-tile.s3 { background: var(--palette-teal); }
+.gr-tile.s4 { background: #004c49; }
+.gr-tile.s5 { background: #002e2c; }
 .gr-info { text-align: center; font-weight: 700; padding: var(--space-2) 0; }
 .gr-actions { display: flex; justify-content: center; gap: var(--space-3); min-height: 2.4rem; }
 .gr-list { height: 2.4rem; flex: none; margin-top: var(--space-2); }
