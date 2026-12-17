@@ -60,5 +60,14 @@ footer a { color: var(--palette-teal); }
 .key:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 1px; }
 .c5-toast { min-height: 1.5rem; text-align: center; font-weight: 700; }
 .w5-btn { font: inherit; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 0; background: var(--palette-teal); color: var(--white); cursor: pointer; }
-.w5-archive a { display: flex; justify-content: space-between; padding: var(--space-2); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(0,0,0,.1); }
-.w5-archive a:hover { background: rgba(0, 108, 103, .12); }
+/* ---- archive (every game) ---- */
+.w5-jumps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); clear: both; }
+.w5-jump, .w5-step { font: inherit; border: 1px solid var(--palette-teal); border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; padding: var(--space-2); }
+.w5-jump { font-size: .85rem; }
+.w5-jump:disabled, .w5-step:disabled { opacity: .35; cursor: default; }
+.w5-months { display: flex; align-items: center; justify-content: space-between; margin: var(--space-3) 0 var(--space-2); }
+.w5-step { min-width: 3rem; font-weight: 700; }
+.w5-day { display: flex; justify-content: space-between; width: 100%; font: inherit; background: none; color: var(--ink); cursor: pointer;
+          padding: var(--space-2); border: 0; border-bottom: 1px solid rgba(0,0,0,.1); }
+.w5-day:hover { background: rgba(0, 108, 103, .12); }
+.w5-day.current { font-weight: 700; background: rgba(0, 108, 103, .12); }

@@ -184,15 +184,17 @@
   var archivePanelClose = null;
   function archiveBody(body, close) {
     archivePanelClose = close;
-    var today = W5Clock.today(), s = W5Stats.load(GAME), list = el('div', { 'class': 'w5-archive' });
     if (!meta) { body.textContent = 'loading\u2026'; return; }
-    for (var d = today; d >= meta.start; d = W5Clock.addDays(d, -1)) {
-      var p = W5Stats.getProgress(s, d), status = !p || !p.guesses.length ? '' : p.done ? (p.won ? p.guesses.length + '/' + MAX : 'X/' + MAX) : 'in progress';
-      var a = el('a', { href: ROOT + 'clue5/?d=' + d }, [el('span', { text: d + (d === today ? ' (today)' : '') }), el('span', { text: status })]);
-      a.onclick = (function (dd) { return function (e) { e.preventDefault(); leave(ROOT + 'clue5/?d=' + dd, dd); }; })(d);
-      list.appendChild(a);
-    }
-    body.appendChild(list);
+    var s = W5Stats.load(GAME);
+    W5Archive.render(body, {
+      start: meta.start, today: W5Clock.today(), current: date,
+      status: function (d) {
+        var p = W5Stats.getProgress(s, d);
+        if (!p || !p.guesses.length) return { text: '', done: false };
+        return { text: p.done ? (p.won ? p.guesses.length : 'X') + '/' + MAX : 'in progress', done: p.done };
+      },
+      onOpen: function (d) { leave(ROOT + 'clue5/?d=' + d, d); }
+    });
   }
   function helpBody(body) {
     [['Guess the hidden five-letter word in six tries. Each guess must be a word in the word5 dictionary.'],
