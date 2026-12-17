@@ -4,7 +4,7 @@
       "id": "clue5",
       "name": "Clue5",
       "blurb": "guess the hidden word in six tries",
-      "status": "live"
+      "status": "beta"
     },
     {
       "id": "hash5",
