@@ -1,12 +1,17 @@
 // word5 service worker. BUILD is stamped by scripts/publish-pages.js on every
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
-const BUILD = '2bc27f0bd4';
+// A new worker does NOT take over by itself: it waits until the player taps "update"
+// (core/shell.js), which posts {type:'skipWaiting'}. Same method as Crappy Bird.
+const BUILD = '7d60463046';
 const CACHE = 'word5-' + BUILD;
 const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
   'core/word5.css', 'brand/pagewallpaper.jpg', 'brand/logo-small.png', 'icons/games/clue5.svg', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/answers-v1.r13.txt', 'dict/excluded-v1.r13.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))));
+});
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'skipWaiting') self.skipWaiting();
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('word5-') && k !== CACHE).map(k => caches.delete(k))))

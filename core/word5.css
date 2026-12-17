@@ -87,3 +87,7 @@ footer a { color: var(--palette-teal); }
 .w5-icon { display: block; background: #e7f1f1; border-radius: 8px; padding: 6px; }
 .home footer a { color: var(--text-muted); text-decoration: none; }
 .home footer span { color: var(--cyan); }
+
+/* ---- "new version ready" bar ---- */
+.w5-update { flex: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--accent-sky); color: var(--on-accent); }
+.w5-update button { font: inherit; font-weight: 700; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--cyan); color: var(--white); cursor: pointer; }

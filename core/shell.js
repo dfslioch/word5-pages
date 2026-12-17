@@ -85,6 +85,9 @@
     body.appendChild(pick); body.appendChild(out);
   }
 
+  // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
+  var VERSION = '2026-12-17 · 7d60463046';
+
   function loadCheckLists(ver) {
     ver = ver || 'v1';
     function scrambled(name) {
@@ -93,6 +96,34 @@
     }
     return Promise.all([loadAllowed(ver), scrambled('answers'), scrambled('excluded')])
       .then(function (l) { return { allowed: l[0], answers: l[1], excluded: l[2] }; });
+  }
+
+  // ---------- app updates ----------
+  // When a new version has downloaded, show a bar under the header; the player chooses when to switch.
+  function watchForUpdates(header) {
+    var sw = navigator.serviceWorker, bar = null, asked = false;
+    function offer(worker) {
+      if (bar) bar.remove();
+      var go = el('button', { type: 'button', text: 'update' });
+      go.onclick = function () { asked = true; go.disabled = true; worker.postMessage({ type: 'skipWaiting' }); };
+      bar = el('div', { 'class': 'w5-update', role: 'status' }, [el('span', { text: 'a new version of word5 is ready.' }), go]);
+      header.parentNode.insertBefore(bar, header.nextSibling);
+    }
+    // reload only when the player asked (the very first install also changes the controller)
+    sw.addEventListener('controllerchange', function () { if (asked) { asked = false; location.reload(); } else if (bar) location.reload(); });
+    sw.register(ROOT + 'sw.js', { scope: ROOT }).then(function (reg) {
+      // "installed" with an existing controller means an update, not a first install
+      function track(w) {
+        if (!w) return;
+        w.addEventListener('statechange', function () { if (w.state === 'installed' && sw.controller) offer(w); });
+      }
+      if (reg.waiting && sw.controller) offer(reg.waiting);
+      track(reg.installing);
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
+      function check() { reg.update().catch(function () {}); }
+      setInterval(check, 30 * 60 * 1000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    }).catch(function () {});
   }
 
   function init(opts) {
@@ -186,12 +217,13 @@
       about.body.innerHTML = '';
       about.body.appendChild(el('p', { text: 'word5 is a suite of daily five-letter word games by slioch//software. New puzzles arrive at 00:00 UTC.' }));
       about.body.appendChild(el('p', {}, [el('a', { href: ROOT + 'dict/NOTICE.txt', text: 'word list notices (ENABLE and SCOWL)' })]));
+      about.body.appendChild(el('p', { text: 'version ' + (VERSION.charAt(0) === '_' ? 'development' : VERSION) }));
       about.open();
     });
 
     // Offline support + install
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(function () {});
+      watchForUpdates(header);
     }
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
