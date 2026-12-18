@@ -39,9 +39,36 @@
       a.appendChild(i); a.appendChild(h); a.appendChild(p);
       var tag = { soon: 'coming soon', beta: 'beta' }[g.status];
       if (tag) { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = tag; h.appendChild(document.createTextNode(' ')); h.appendChild(t); }
+      var s = document.createElement('span'); s.className = 'w5-today'; s.setAttribute('data-game', g.id);
+      a.appendChild(s);
       box.appendChild(a);
     });
+    W5Clock.sync('games.json').then(showToday);
   });
+
+  // Second icon on each tile: today's challenge, and any streak waiting to be kept.
+  var FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2c1 4-1 5.5-2.500 7.500C9 11.500 8.500 13 9.500 15c-2-.5-2.500-2.500-2.500-4C5 12.500 4 14.500 4 16.500 4 20 7.500 22.500 12 22.500s8-2.500 8-7C20 9 15.500 7 13 2z"/></svg>';
+  var WORDS = { 'new': 'not started today', started: 'in progress today', done: 'played today' };
+  function showToday() {
+    var today = W5Clock.today();
+    Array.prototype.forEach.call(document.querySelectorAll('.w5-today'), function (box) {
+      var t = W5Stats.todayStatus(W5Stats.load(box.getAttribute('data-game')), today);
+      box.textContent = '';
+      if (t.streak) {
+        var f = document.createElement('span'); f.className = 'w5-streak' + (t.safe ? ' safe' : '');
+        f.innerHTML = FLAME; f.appendChild(document.createTextNode(String(t.streak)));
+        f.title = t.streak + ' day streak' + (t.safe ? ', safe for today' : ', finish today to keep it');
+        f.setAttribute('role', 'img'); f.setAttribute('aria-label', f.title);
+        box.appendChild(f);
+      }
+      var m = document.createElement('span'); m.className = 'w5-state ' + t.state; m.textContent = t.state === 'done' ? '\u2713' : '';
+      m.title = WORDS[t.state]; m.setAttribute('role', 'img'); m.setAttribute('aria-label', m.title);
+      box.appendChild(m);
+    });
+  }
+  // coming back from a game must show its new state
+  window.addEventListener('pageshow', showToday);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) showToday(); });
 </script>
 </body>
 </html>

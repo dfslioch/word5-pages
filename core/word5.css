@@ -158,3 +158,12 @@ footer a { color: var(--palette-teal); }
 .ln-times { margin: 0 auto; text-transform: uppercase; }
 .ln-times td { padding: 0 var(--space-3); }
 .ln-times td:last-child { text-align: right; text-transform: none; }
+/* entry page: today on each tile */
+.home .w5-card { position: relative; }
+.w5-today { position: absolute; top: var(--space-4); right: var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+.w5-state { width: 1.5rem; height: 1.5rem; box-sizing: border-box; border: 2px solid var(--palette-teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 800; }
+.w5-state.started { background: linear-gradient(90deg, var(--palette-teal) 50%, transparent 50%); }
+.w5-state.done { background: var(--palette-teal); color: var(--white); }
+.w5-streak { display: flex; align-items: center; gap: 2px; font-weight: 800; color: var(--accent-orange); }
+.w5-streak svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.w5-streak.safe { color: var(--text-muted); }

@@ -45,6 +45,17 @@
     return gap <= 1 ? { streak: stats.streak, accumulator: stats.accumulator } : { streak: 0, accumulator: 0 };
   }
 
+  // Today's challenge in one game, for the entry page: state is 'new', 'started' or 'done'.
+  // streak is 0 if there is none to keep; safe means today's finish has already counted.
+  function todayStatus(stats, todayISO) {
+    var p = (stats.progress || {})[todayISO];
+    var state = p && p.done ? 'done' : p && (p.startedDate || p.swaps) ? 'started' : 'new';
+    var streak = currentStreak(stats, todayISO).streak, safe = stats.lastStreakDate === todayISO;
+    // finished or left part-way without counting: today can no longer extend the streak
+    if (!safe && p && (p.done || p.abandoned)) streak = 0;
+    return { state: state, streak: streak, safe: safe };
+  }
+
   // Per-puzzle progress lives in the same localStorage object as the stats.
   // Every finished game, whether played on its own day or from the archive. Streaks stay own-day only.
   function totals(stats) {
@@ -61,5 +72,5 @@
   }
   function save(game, stats) { try { localStorage.setItem(key(game), JSON.stringify(stats)); } catch (e) {} }
 
-  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, totals: totals, getProgress: getProgress, withProgress: withProgress, load: load, save: save };
+  return { blank: blank, recordResult: recordResult, currentStreak: currentStreak, todayStatus: todayStatus, totals: totals, getProgress: getProgress, withProgress: withProgress, load: load, save: save };
 });
