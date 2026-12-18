@@ -138,3 +138,6 @@ footer a { color: var(--palette-teal); }
 .gr-box { flex: 0 1 min(100vw - 2 * var(--space-2), 24rem); align-items: flex-start; }
 .gr-actions .w5-btn:disabled { opacity: .4; cursor: default; }
 .gr-actions .w5-btn { white-space: nowrap; padding-left: var(--space-3); padding-right: var(--space-3); }
+.gr-stats { flex: none; text-align: center; white-space: nowrap; font-weight: 700; font-size: .9rem; font-size: min(.95rem, 3.9vw); padding-top: var(--space-1); }
+.gr-info:empty { display: none; }
+.gr-actions { margin-top: var(--space-2); }

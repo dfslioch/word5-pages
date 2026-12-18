@@ -6,7 +6,7 @@
   var ROOT = W5Shell.root, PZ = ROOT + 'puzzles/' + GAME + '/', RULES = W5Grid.RULES[GAME];
   var app = document.getElementById('app'), el = W5Shell.el;
   var meta, date, puzzle, listVersion, allowed, everyday = null, words, stats, prog, ticker;
-  var boardEl, wordEl, infoEl, listEl, clockEl, actionEl, path = [], picked = null;
+  var boardEl, wordEl, statsEl, infoEl, listEl, clockEl, actionEl, path = [], picked = null;
   var todayMode = !new URLSearchParams(location.search).get('d');
 
   W5Shell.init({ game: GAME, title: GAME, onHelp: helpBody, onArchive: archiveBody, onShare: shareFromMenu });
@@ -77,7 +77,16 @@
     s = W5Stats.withProgress(s, d, p);
     return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: p.score >= W5Grid.WIN, score: p.score });
   }
-  function target() { return puzzle.t[prog.reuse ? 1 : 0]; }
+  // Both goals come from the board AS DEALT and never move during play, so a plan5 player does not
+  // learn what their swaps did until the end. par = everyday words (10 points); target = all words.
+  function par() { return puzzle.t[prog.reuse ? 1 : 0]; }
+  var dealtCount = {};
+  function target() {
+    var k = prog.reuse ? 1 : 0;
+    if (dealtCount[k] === undefined) dealtCount[k] = W5Grid.find(W5Marks.rot13(puzzle.g), words, prog.reuse).length;
+    return dealtCount[k];
+  }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   function save() { stats = W5Stats.withProgress(stats, date, prog); W5Stats.save(GAME, stats); }
   function finish() {
     if (prog.done) return;
@@ -109,6 +118,8 @@
     // always say whether a word may use a letter twice
     var chip = el('span', { 'class': 'gr-reuse' + (prog.reuse ? ' on' : ''), text: 'reuse ' + (prog.reuse ? 'on' : 'off') });
     app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: GAME + ' #' + puzzle.n }), chip, clockEl]));
+    statsEl = el('div', { 'class': 'gr-stats', 'aria-live': 'polite' });
+    app.appendChild(statsEl);
     wordEl = el('div', { 'class': 'gr-word', 'aria-live': 'polite' });
     boardEl = el('div', { 'class': 'gr-board', 'aria-label': 'letter grid' });
     infoEl = el('div', { 'class': 'gr-info', 'aria-live': 'polite' });
@@ -146,6 +157,8 @@
   function drawStatus() {
     actionEl.textContent = ''; listEl.textContent = '';
     button('rotate \u21bb', rotate);
+    infoEl.textContent = '';
+    statsEl.textContent = 'par ' + par() + ' \u00b7 target ' + target();
     if (!prog.ready) { // plan5 before play: make your swaps
       var left = puzzle.s - prog.swaps;
       infoEl.textContent = 'plan first: ' + puzzle.s + (puzzle.s === 1 ? ' swap' : ' swaps') + ' today, ' + left + ' left. drag or tap two tiles.';
@@ -155,8 +168,8 @@
       return;
     }
     if (total === null || total.cells !== prog.cells || total.reuse !== prog.reuse) total = { cells: prog.cells, reuse: prog.reuse, list: allWords() };
-    var n = prog.found.length, pts = W5Grid.score(n, target());
-    infoEl.textContent = 'words ' + n + ' of ' + total.list.length + ' \u00b7 points ' + pts + (prog.done ? '' : ' \u00b7 next point at ' + W5Grid.nextAt(n, target()));
+    var n = prog.found.length, pts = W5Grid.score(n, par());
+    statsEl.textContent = [plural(n, 'word'), 'par ' + par(), 'target ' + target(), plural(pts, 'pt')].concat(prog.done ? [] : ['next ' + W5Grid.nextAt(n, par())]).join(' \u00b7 ');
     if (prog.done) button('result', showResult);
     else if (n) button('finish', function () { if (window.confirm('Finish now and bank ' + pts + ' point' + (pts === 1 ? '' : 's') + '? You cannot add more words afterwards.')) finish(); });
     drawFound();
@@ -272,7 +285,7 @@
     prog.playedDate = W5Clock.today();
     var first = !prog.ends;
     if (first) prog.ends = W5Clock.now() + W5Grid.HOURS * 3600000;
-    prog.found.push(w); prog.score = W5Grid.score(prog.found.length, target()); save();
+    prog.found.push(w); prog.score = W5Grid.score(prog.found.length, par()); save();
     if (first) { render(); } else drawStatus();
     note(w + ' \u2713');
     if (everyday && !everyday.has(w)) remark(W5Remarks.pick());
@@ -283,20 +296,20 @@
   var resultPanel;
   function shareText() {
     return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
-      prog.found.length + ' of ' + total.list.length + ' words',
+      plural(prog.found.length, 'word') + ' \u00b7 par ' + par() + ' \u00b7 target ' + target(),
       'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
   }
   function showResult() {
     resultPanel = resultPanel || W5Shell.panel('result');
     var b = resultPanel.body, now = W5Stats.currentStreak(stats, W5Clock.today()), list = total.list;
     b.textContent = '';
-    b.appendChild(el('p', { text: prog.found.length + ' of ' + list.length + ' words. target ' + target() + ' everyday words = 10 points.' }));
+    b.appendChild(el('p', { text: 'you found ' + plural(prog.found.length, 'word') + '. par ' + par() + ' (everyday words, worth 10 points), target ' + target() + ' (every word).' }));
     if (PLAN) { // compare like with like: everyday words in the dealt grid, yours, and the best possible
       var line = el('p'), reuse = prog.reuse, cells = prog.cells;
       b.appendChild(line);
       W5Shell.loadCheckLists().then(function (sets) {
         var mine = W5Grid.find(cells, W5Grid.trie(Array.from(sets.answers)), reuse).length;
-        line.textContent = 'everyday words in the grid: ' + target() + ' as dealt, ' + mine + ' after your swaps, ' + puzzle.b[reuse ? 1 : 0] + ' with the best possible swapping.';
+        line.textContent = 'your board after swaps: par ' + mine + ', target ' + list.length + ' (dealt: par ' + par() + ', target ' + target() + '). the best possible swapping gave par ' + puzzle.b[reuse ? 1 : 0] + '.';
       }, function () {});
     }
     var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
@@ -351,10 +364,10 @@
       'A tile can be used in as many different words as you like. ' + (RULES.reuse
         ? 'One word may also return to a tile, but never twice in a row: one E spells lever, not levee.'
         : 'Within one word each tile can be used only once.'),
-      'Score: 1 point for every 10% of the target. The target is the number of everyday words hidden in the grid, so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points or more counts as a win.',
+      'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Score: 1 point for every 10% of par, so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points or more counts as a win.',
       'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
       'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.'];
-    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. The target comes from the grid as dealt, so a good plan earns extra points.');
+    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Par and target come from the grid as dealt and do not change; a good plan lets you beat them. What your swaps did is shown at the end.');
     text.forEach(function (t) { body.appendChild(el('p', { text: t })); });
   }
 })();
