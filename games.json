@@ -35,6 +35,12 @@
       "name": "line5",
       "blurb": "find the one word, ten times over",
       "status": "beta"
+    },
+    {
+      "id": "drop5",
+      "name": "drop5",
+      "blurb": "clear words and watch new letters fall",
+      "status": "beta"
     }
   ]
 }

@@ -167,3 +167,7 @@ footer a { color: var(--palette-teal); }
 .w5-streak { display: flex; align-items: center; gap: 2px; font-weight: 800; color: var(--accent-orange); }
 .w5-streak svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
 .w5-streak.safe { color: var(--text-muted); }
+/* drop5: 8 wide by 6 tall, as wide as the screen allows */
+.dr-box.gr-box { flex: 0 1 calc((min(100vw, 26rem) - 8px) * 3 / 4); margin: 0 calc(var(--space-2) * -1 + 4px); }
+.dr-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 3px; overflow: hidden; touch-action: none; user-select: none; width: min(100cqw, 100cqh * 4 / 3); aspect-ratio: 4 / 3; container-type: inline-size; }
+.dr-board .gr-tile { font-size: min(1.5rem, 7cqw); }
