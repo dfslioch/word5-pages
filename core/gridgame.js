@@ -326,8 +326,17 @@
     b.appendChild(btn);
     var missed = list.filter(function (w) { return prog.found.indexOf(w) < 0; });
     if (missed.length) {
-      b.appendChild(el('p', { text: 'words you missed:' }));
-      b.appendChild(el('div', { 'class': 'gr-missed', text: missed.join(' ') }));
+      b.appendChild(el('p', { text: 'words you missed (everyday words, which make up par, are in bold):' }));
+      var box = el('div', { 'class': 'gr-missed', text: missed.join(' ') });
+      b.appendChild(box);
+      // the plain list stays if the everyday list cannot be loaded
+      W5Shell.loadCheckLists(listVersion).then(function (sets) {
+        box.textContent = '';
+        missed.forEach(function (w) {
+          box.appendChild(el(sets.answers.has(w) ? 'strong' : 'span', { text: w }));
+          box.appendChild(document.createTextNode(' '));
+        });
+      }, function () {});
     }
     resultPanel.open();
   }
