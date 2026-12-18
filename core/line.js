@@ -7,7 +7,7 @@
   else root.W5Line = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var SIZE = 5, ROUNDS = 10, WIN = 3, HINT_SECONDS = 30;
+  var SIZE = 5, REACH = 3 /* tiles a swipe must cover */, ROUNDS = 10, WIN = 3, HINT_SECONDS = 30;
 
   function run(start, step) { var out = []; for (var i = 0; i < SIZE; i++) out.push(start + step * i); return out; }
   var LINES = [];
@@ -47,6 +47,16 @@
     return null;
   }
 
+  // What a swipe selects: once it has covered REACH tiles the rest of the line is taken as read.
+  function whole(cells) {
+    if (cells.length < REACH) return cells;
+    for (var far = 0; far < SIZE * SIZE; far++) {
+      var all = swipe(cells[0], far);
+      if (all && all.length === SIZE && cells.every(function (c, i) { return all[i] === c; })) return all;
+    }
+    return cells;
+  }
+
   // Remove the tiles and close the gaps. "from" is the side the new letters come in at
   // ('t', 'b', 'l' or 'r'); every column (or row) shifts away from that side. The five new letters
   // fill the gaps left at that side, in reading order. "moved[i]" is how many places the tile now
@@ -75,5 +85,5 @@
   // Under a minute 5 points, under two 4, and so on down to 0.
   function score(total) { return Math.max(0, 5 - Math.floor(total / 60)); }
 
-  return { SIZE: SIZE, ROUNDS: ROUNDS, WIN: WIN, HINT_SECONDS: HINT_SECONDS, LINES: LINES, read: read, readings: readings, only: only, swipe: swipe, refill: refill, seconds: seconds, score: score };
+  return { SIZE: SIZE, ROUNDS: ROUNDS, WIN: WIN, HINT_SECONDS: HINT_SECONDS, LINES: LINES, read: read, readings: readings, only: only, swipe: swipe, whole: whole, refill: refill, seconds: seconds, score: score };
 });

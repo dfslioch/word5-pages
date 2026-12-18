@@ -158,7 +158,7 @@
   }
 
   // ---------- input ----------
-  // Swipe a whole line: press on a tile at one end, drag to the other end, lift.
+  // Swipe a line: press on a tile at one end, drag at least to the middle one, lift.
   function listen() {
     var down = null, path = [];
     function tileAt(e, strict) {
@@ -185,7 +185,7 @@
       var i = tileAt(e, true);
       if (i === null) return;
       var p = i === down ? [i] : W5Line.swipe(down, i);
-      if (p) { path = p; mark(); note(spell()); }
+      if (p) { path = W5Line.whole(p); mark(); note(spell()); } // the whole line lights up from the third tile
     };
     boardEl.onpointerup = function () {
       if (down === null) return;
@@ -303,7 +303,7 @@
     });
   }
   function helpBody(body) {
-    ['There is exactly one five-letter word on the grid. It lies in a straight line: a row, a column or a corner-to-corner diagonal, reading in either direction. Swipe it from its first letter to its last.',
+    ['There is exactly one five-letter word on the grid. It lies in a straight line: a row, a column or a corner-to-corner diagonal, reading in either direction. Start on its first letter and swipe at least as far as the third: the rest of the line is filled in for you.',
      'Its tiles vanish, the grid closes up and new letters come in, leaving one new word. Find ' + W5Line.ROUNDS + ' words. The words are everyday words, and everyone gets the same ones.',
      'The first word is free: the clock starts when you find it. It stops if you leave the app, and the grid is covered until you resume.',
      'A wrong line costs nothing but time. A hint flashes the word\u2019s tiles, not which way it reads, and adds ' + W5Line.HINT_SECONDS + ' seconds.',
