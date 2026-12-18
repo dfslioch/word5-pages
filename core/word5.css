@@ -175,7 +175,7 @@ footer a { color: var(--palette-teal); }
 .gr-board, .dr-board { background: #bfdedb; padding: 8px; border-radius: 12px; box-sizing: border-box; }
 
 /* ---- pile5: tiles placed by position, higher layers on top ---- */
-.pl-board { position: relative; width: min(100%, 22rem); width: min(100cqw, 22rem, 100cqh - 4px); aspect-ratio: 1; container-type: inline-size; touch-action: manipulation; user-select: none; }
+.pl-board { position: relative; width: min(100%, 22rem); width: min(100cqw - 20px, 22rem, 100cqh - 4px); aspect-ratio: 1; container-type: inline-size; touch-action: manipulation; user-select: none; }
 /* a little smaller than their spot, so tiles on one level stand apart and hide less of those below */
 .pl-tile { position: absolute; width: 17.5%; height: 17.5%; margin: 1.25%; padding: 0; border: 1px solid #c9ad74; border-radius: var(--radius-sm); background: #e7d1a0; color: var(--ink);
            box-shadow: 0 3px 0 #b09159; font: inherit; font-size: 1.92rem; font-size: 12cqw; line-height: 1; font-weight: 700; text-transform: uppercase; cursor: default; }
@@ -189,3 +189,5 @@ footer a { color: var(--palette-teal); }
 .pl-slots.right .pl-slot { background: var(--palette-teal); color: var(--white); }
 .pl-done { flex: none; height: 1.6rem; margin-top: var(--space-2); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; font-size: .9rem; }
 .pl-board::before { content: ""; position: absolute; inset: -10px -10px -8px; background: #bfdedb; border-radius: 12px; z-index: 0; }
+/* the box is only as tall as the board (and shrinks on short screens), so the buttons sit right under it */
+.pl-box.c5-boardbox { flex: 0 1 calc(min(100vw - 36px, 22rem) + 4px); align-items: flex-start; margin: 10px 0 var(--space-4); }

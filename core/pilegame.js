@@ -109,7 +109,7 @@
     statsEl = el('div', { 'class': 'gr-stats', 'aria-live': 'polite' });
     slotsEl = el('div', { 'class': 'pl-slots', 'aria-live': 'polite' });
     boardEl = el('div', { 'class': 'pl-board', 'aria-label': 'pile of letter tiles' });
-    boxEl = el('div', { 'class': 'c5-boardbox' }, [boardEl]);
+    boxEl = el('div', { 'class': 'c5-boardbox pl-box' }, [boardEl]);
     actionEl = el('div', { 'class': 'gr-actions' });
     doneEl = el('div', { 'class': 'pl-done' });
     [statsEl, slotsEl, boxEl, actionEl, doneEl].forEach(function (e) { app.appendChild(e); });
