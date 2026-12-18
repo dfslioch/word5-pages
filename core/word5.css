@@ -177,9 +177,9 @@ footer a { color: var(--palette-teal); }
 /* ---- pile5: tiles placed by position, higher layers on top ---- */
 .pl-board { position: relative; width: min(100%, 22rem); width: min(100cqw, 22rem, 100cqh - 4px); aspect-ratio: 1; container-type: inline-size; touch-action: manipulation; user-select: none; }
 /* a little smaller than their spot, so tiles on one level stand apart and hide less of those below */
-.pl-tile { position: absolute; width: 17.5%; height: 17.5%; margin: 1.25%; padding: 0; border: 1px solid #bd9f66; border-radius: var(--radius-sm); background: #d9be8b; color: var(--ink);
-           box-shadow: 0 3px 0 #9c7e48; font: inherit; font-size: 1.92rem; font-size: 12cqw; line-height: 1; font-weight: 700; text-transform: uppercase; cursor: default; }
-.pl-tile.free { background: #fbe9b7; border-color: #cfae6c; cursor: pointer; }
+.pl-tile { position: absolute; width: 17.5%; height: 17.5%; margin: 1.25%; padding: 0; border: 1px solid #c9ad74; border-radius: var(--radius-sm); background: #e7d1a0; color: var(--ink);
+           box-shadow: 0 3px 0 #b09159; font: inherit; font-size: 1.92rem; font-size: 12cqw; line-height: 1; font-weight: 700; text-transform: uppercase; cursor: default; }
+.pl-tile.free { background: #fff1c4; border-color: #d8bb7c; cursor: pointer; }
 .pl-tile.hint, .pl-tile.found { background: var(--palette-teal); color: var(--white); }
 .pl-slots { flex: none; display: flex; justify-content: center; gap: 6px; margin: var(--space-1) 0 var(--space-3); }
 .pl-slot { padding: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
