@@ -307,8 +307,11 @@
     if (PLAN) { // compare like with like: everyday words in the dealt grid, yours, and the best possible
       var line = el('p'), reuse = prog.reuse, cells = prog.cells;
       b.appendChild(line);
-      W5Shell.loadCheckLists().then(function (sets) {
-        var mine = W5Grid.find(cells, W5Grid.trie(Array.from(sets.answers)), reuse).length;
+      var boards = el('div', { 'class': 'gr-compare' });
+      b.appendChild(boards);
+      W5Shell.loadCheckLists(listVersion).then(function (sets) {
+        var common = W5Grid.trie(Array.from(sets.answers)), mine = W5Grid.find(cells, common, reuse).length;
+        compare(boards, cells, mine, common, reuse);
         line.textContent = 'your board after swaps: par ' + mine + ', target ' + list.length + ' (dealt: par ' + par() + ', target ' + target() + '). the best possible swapping gave par ' + puzzle.b[reuse ? 1 : 0] + '.';
       }, function () {});
     }
@@ -327,6 +330,32 @@
       b.appendChild(el('div', { 'class': 'gr-missed', text: missed.join(' ') }));
     }
     resultPanel.open();
+  }
+  // plan5 result: your layout beside the best one, moved letters highlighted, both turned as you
+  // played. "Best" means the most everyday words (par), which is what scoring rests on.
+  function compare(box, cells, mine, common, reuse) {
+    var dealt = W5Marks.rot13(puzzle.g);
+    if (cells.length !== dealt.length) return; // a result saved on the old 5x5 board
+    box.textContent = 'working out the best swap\u2026';
+    setTimeout(function () { // let the panel appear first
+      var best = W5Grid.bestSwaps(dealt, common, reuse, puzzle.s), top = mine >= best.count;
+      var others = best.grids.length - 1;
+      box.textContent = '';
+      box.appendChild(miniBoard('yours \u00b7 par ' + mine, cells, dealt));
+      box.appendChild(miniBoard('best \u00b7 par ' + best.count, top ? cells : best.grids[0], dealt));
+      var note = (top ? 'yours is a best possible layout. ' : '') + (others ? plural(others, 'other layout') + ' ' + (others === 1 ? 'does' : 'do') + ' as well.' : '');
+      if (note) box.appendChild(el('p', { text: note }));
+    }, 50);
+  }
+  function miniBoard(title, layout, dealt) {
+    var grid = el('div', { 'class': 'gr-mini' }), turn = prog.turn || 0;
+    grid.style.setProperty('--n', side());
+    for (var i = 0; i < layout.length; i++) {
+      var tile = el('span', { 'class': layout[i] === dealt[i] ? '' : 'moved', text: layout[i] }), at = place(i, turn);
+      tile.style.gridRow = String(at[0] + 1); tile.style.gridColumn = String(at[1] + 1);
+      grid.appendChild(tile);
+    }
+    return el('figure', {}, [el('figcaption', { text: title }), grid]);
   }
   function shareFromMenu() {
     if (prog && prog.done) return showResult();

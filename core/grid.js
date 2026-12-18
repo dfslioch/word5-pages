@@ -62,10 +62,36 @@
     return out.sort();
   }
 
+  // Every layout reachable with up to "swaps" swaps (the dealt one included), in a fixed order.
+  function reachable(grid, swaps) {
+    var all = new Set([grid]);
+    for (var s = 0; s < swaps; s++) {
+      var next = new Set(all);
+      all.forEach(function (g) {
+        for (var a = 0; a < g.length; a++) for (var b = a + 1; b < g.length; b++) {
+          if (g[a] === g[b]) continue;
+          var t = g.split(''); t[a] = g[b]; t[b] = g[a]; next.add(t.join(''));
+        }
+      });
+      all = next;
+    }
+    return Array.from(all);
+  }
+  // The layouts holding the most words of the trie after up to "swaps" swaps.
+  function bestSwaps(grid, words, reuse, swaps) {
+    var count = -1, grids = [];
+    reachable(grid, swaps).forEach(function (g) {
+      var n = find(g, words, reuse).length;
+      if (n > count) { count = n; grids = []; }
+      if (n === count) grids.push(g);
+    });
+    return { count: count, grids: grids };
+  }
+
   // 1 point for every 10% of the target reached; not capped.
   function score(found, target) { return Math.floor(found * 10 / target); }
   // Words needed for the next point.
   function nextAt(found, target) { return Math.ceil((score(found, target) + 1) * target / 10); }
 
-  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ canStep: canStep, trie: trie, find: find, score: score, nextAt: nextAt };
+  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, score: score, nextAt: nextAt };
 });
