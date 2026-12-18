@@ -180,6 +180,8 @@ footer a { color: var(--palette-teal); }
 .pl-tile.free { background: #fff; border: 2px solid var(--palette-teal); cursor: pointer; }
 .pl-tile.hint, .pl-tile.found { background: var(--palette-teal); color: var(--white); }
 .pl-slots { flex: none; display: flex; justify-content: center; gap: 6px; margin: var(--space-1) 0 var(--space-3); }
+.pl-slot { padding: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.pl-slot:disabled { cursor: default; }
 .pl-slot { width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--palette-teal); border-radius: var(--radius-sm); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; }
 .pl-slots.wrong .pl-slot { background: #f08c00; border-color: #f08c00; color: var(--white); }
 .pl-slots.right .pl-slot { background: var(--palette-teal); color: var(--white); }

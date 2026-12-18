@@ -146,8 +146,14 @@
   }
   function drawSlots(word) {
     slotsEl.textContent = '';
-    for (var i = 0; i < W5Pile.LENGTH; i++)
-      slotsEl.appendChild(el('span', { 'class': 'pl-slot', text: word ? word[i] : picked[i] === undefined ? '' : letters[picked[i]] }));
+    for (var i = 0; i < W5Pile.LENGTH; i++) slotsEl.appendChild(slot(i, word ? word[i] : picked[i] === undefined ? '' : letters[picked[i]]));
+  }
+  // Pressing a letter in the word puts it, and those after it, back on the pile.
+  function slot(i, letter) {
+    var b = el('button', { type: 'button', 'class': 'pl-slot', text: letter, 'aria-label': letter ? 'put back from ' + letter : 'empty' });
+    b.disabled = !letter;
+    b.onclick = function () { back(i); };
+    return b;
   }
   function drawStatus() {
     var n = prog.times.length;
@@ -158,7 +164,7 @@
     actionEl.textContent = '';
     if (prog.done) button('result', showResult);
     else {
-      button('clear', clear).disabled = !picked.length;
+      button('undo', function () { back(picked.length - 1); }).disabled = !picked.length;
       button('hint +' + W5Pile.HINT_SECONDS + ' s', hint).disabled = !prog.startedDate;
     }
     drawTimes();
@@ -171,14 +177,17 @@
     picked.push(i); drawBoard(); drawStatus();
     if (picked.length === W5Pile.LENGTH) check();
   }
-  // Start the current word again; it costs only the time.
-  function clear() { if (busy) return; picked = []; drawBoard(); drawStatus(); }
+  // Keep the first n tiles in hand and return the rest; it costs only the time.
+  function back(n) {
+    if (busy || n < 0 || n >= picked.length || (running() && runFrom === null)) return;
+    picked.length = n; drawBoard(); drawStatus();
+  }
   // Shows the first tile of the current word. It costs once per word, however often it is pressed.
   function hint() {
     if (!running() || runFrom === null || busy) return;
     var k = prog.times.length;
     if (prog.hinted.indexOf(k) < 0) { prog.hinted.push(k); save(); }
-    clear();
+    picked = []; drawBoard(); drawStatus();
     var first = W5Pile.path(map, letters, pileNow(), words[k])[0];
     boardEl.querySelector('[data-i="' + first + '"]').classList.add('hint');
   }
@@ -272,7 +281,7 @@
   function helpBody(body) {
     ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only white, teal-edged tiles can be taken: a grey tile is still under another. Taking a tile frees the ones beneath it.',
      'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
-     'A wrong word goes back on the pile. \u201cclear\u201d puts back the tiles in your hand. Neither costs anything but time.',
+     'A wrong word goes back on the pile. \u201cundo\u201d puts back your last tile, and pressing a letter in your word puts back that one and all after it. None of this costs anything but time.',
      'The first word is free: the clock starts when you find it. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
      'Score: 1 minute or less 6 points, 2 minutes or less 5, and so on down to 1 point for 6 minutes. ' + W5Pile.WIN + ' points or more counts as a win.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
