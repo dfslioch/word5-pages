@@ -28,6 +28,8 @@
       letters = W5Marks.rot13(puzzle.g);
       words = W5Marks.rot13(puzzle.w).split(' ');
       prog = W5Stats.getProgress(stats, date) || { startedDate: null, used: [], times: [], hinted: [], elapsed: 0, done: false, score: 0 };
+      // a game begun with the old start button, with no word found yet: word 1 is free for it too
+      if (!prog.done && !prog.times.length) { prog.startedDate = null; prog.elapsed = 0; prog.hinted = []; }
       render(); watchRollover(); prefetchNextMonth(today);
     });
   }).catch(function () { say('could not load the puzzle. check your connection and try again.'); });
@@ -268,7 +270,7 @@
     });
   }
   function helpBody(body) {
-    ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only white tiles can be taken: a grey tile is still under another. Taking a tile frees the ones beneath it.',
+    ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only white, teal-edged tiles can be taken: a grey tile is still under another. Taking a tile frees the ones beneath it.',
      'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
      'A wrong word goes back on the pile. \u201cclear\u201d puts back the tiles in your hand. Neither costs anything but time.',
      'The first word is free: the clock starts when you find it. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
