@@ -63,8 +63,8 @@
   }
 
   // ---------- time ----------
-  // The clock starts with the start button and stops while the app is out of sight; the pile is
-  // covered until the player resumes. It is saved as it goes, so closing the app loses nothing.
+  // As in line5, the pile is on show from the start and the first word is free: the clock starts when
+  // it is found. It stops while the app is out of sight, and the pile is covered until the player resumes. It is saved as it goes, so closing the app loses nothing.
   function running() { return prog && prog.startedDate && !prog.done; }
   function collect() {
     if (runFrom === null) return;
@@ -95,7 +95,7 @@
   }
   function clockText(s) { var m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
   function drawTimes() {
-    if (timeEl) timeEl.textContent = prog.done ? 'finished ' + clockText(total()) : prog.startedDate ? clockText(total()) : 'six words against the clock';
+    if (timeEl) timeEl.textContent = prog.done ? 'finished ' + clockText(total()) : prog.startedDate ? clockText(total()) : 'clock starts at your first word';
   }
   function save() { stats = W5Stats.withProgress(stats, date, prog); W5Stats.save(GAME, stats); }
 
@@ -113,7 +113,7 @@
     [statsEl, slotsEl, boxEl, actionEl, doneEl].forEach(function (e) { app.appendChild(e); });
     drawBoard(); drawStatus();
     if (todayMode && date < W5Clock.today()) banner();
-    if (!prog.done) cover(); // the pile stays hidden until "start" or "resume"
+    if (running()) cover(); // come back to a covered pile: the clock waits for "resume"
   }
   function banner() {
     var today = W5Clock.today(), b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
@@ -122,14 +122,9 @@
   }
   function cover() {
     if (boxEl.querySelector('.ln-cover')) return;
-    var fresh = !prog.startedDate;
-    var go = el('button', { type: 'button', 'class': 'w5-btn', text: fresh ? 'start' : 'resume' });
-    var c = el('div', { 'class': 'ln-cover' }, [el('p', { text: fresh ? 'the clock starts when you do' : 'paused' }), go]);
-    go.onclick = function () {
-      c.remove(); boardEl.style.visibility = '';
-      if (!prog.startedDate) prog.startedDate = W5Clock.today();
-      prog.playedDate = W5Clock.today(); save(); start(); drawStatus();
-    };
+    var go = el('button', { type: 'button', 'class': 'w5-btn', text: 'resume' });
+    var c = el('div', { 'class': 'ln-cover' }, [el('p', { text: 'paused' }), go]);
+    go.onclick = function () { c.remove(); boardEl.style.visibility = ''; start(); };
     boardEl.style.visibility = 'hidden'; boxEl.appendChild(c);
   }
   function drawBoard() {
@@ -170,7 +165,7 @@
 
   // ---------- play ----------
   function pick(i) {
-    if (!running() || runFrom === null || busy || picked.length >= W5Pile.LENGTH || !W5Pile.free(map, pileNow(), i)) return;
+    if (prog.done || (running() && runFrom === null) || busy || picked.length >= W5Pile.LENGTH || !W5Pile.free(map, pileNow(), i)) return;
     picked.push(i); drawBoard(); drawStatus();
     if (picked.length === W5Pile.LENGTH) check();
   }
@@ -194,7 +189,9 @@
       return;
     }
     collect();
-    prog.times.push(W5Pile.seconds(prog.elapsed) + hintSeconds(k));
+    if (!prog.startedDate) { // the first word is free: the clock starts now
+      prog.startedDate = W5Clock.today(); prog.times.push(0); start();
+    } else prog.times.push(W5Pile.seconds(prog.elapsed) + hintSeconds(k));
     prog.used.push(picked.reduce(function (a, i) { return a | (1 << i); }, 0));
     prog.elapsed = 0; prog.playedDate = W5Clock.today(); picked = [];
     if (prog.times.length === W5Pile.WORDS) {
@@ -274,7 +271,7 @@
     ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only white tiles can be taken: a grey tile is still under another. Taking a tile frees the ones beneath it.',
      'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
      'A wrong word goes back on the pile. \u201cclear\u201d puts back the tiles in your hand. Neither costs anything but time.',
-     'The clock starts when you press start. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
+     'The first word is free: the clock starts when you find it. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
      'Score: 1 minute or less 6 points, 2 minutes or less 5, and so on down to 1 point for 6 minutes. ' + W5Pile.WIN + ' points or more counts as a win.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
       .forEach(function (t) { body.appendChild(el('p', { text: t })); });
