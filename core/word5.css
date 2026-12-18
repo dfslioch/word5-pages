@@ -149,3 +149,12 @@ footer a { color: var(--palette-teal); }
 .gr-mini span.swap1.swap2 { background: linear-gradient(135deg, var(--accent-orange) 50%, var(--accent-sky) 50%); }
 .gr-boards { margin-bottom: var(--space-3); clear: both; }
 .gr-missed strong { font-weight: 800; color: var(--palette-teal); }
+/* line5 */
+.ln-board { overflow: hidden; }
+.gr-tile.found { background: var(--palette-teal); color: var(--white); }
+.gr-tile.wrong { background: var(--accent-orange); color: var(--on-accent); }
+.gr-tile.gone { opacity: 0; transform: scale(.6); transition: opacity .1s, transform .1s; }
+.ln-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); font-weight: 700; }
+.ln-times { margin: 0 auto; text-transform: uppercase; }
+.ln-times td { padding: 0 var(--space-3); }
+.ln-times td:last-child { text-align: right; text-transform: none; }

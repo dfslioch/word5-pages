@@ -29,6 +29,12 @@
       "name": "plan5",
       "blurb": "swap first, then find the most words",
       "status": "beta"
+    },
+    {
+      "id": "line5",
+      "name": "line5",
+      "blurb": "find the one word, ten times over",
+      "status": "beta"
     }
   ]
 }

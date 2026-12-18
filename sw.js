@@ -2,9 +2,9 @@
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
 // A new worker does NOT take over by itself: it waits until the player taps "update"
 // (core/shell.js), which posts {type:'skipWaiting'}. Same method as Crappy Bird.
-const BUILD = 'af8b9e3f95';
+const BUILD = '016e8ac075';
 const CACHE = 'word5-' + BUILD;
-const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/grid.js', 'core/gridgame.js', 'core/remarks.js', 'grid5/', 'plan5/', 'puzzles/grid5/index.json', 'puzzles/plan5/index.json', 'icons/games/grid5.svg', 'icons/games/plan5.svg', 'core/swap.js', 'core/swapgame.js', 'hash5/', 'mesh5/', 'puzzles/hash5/index.json', 'puzzles/mesh5/index.json', 'icons/games/hash5.svg', 'icons/games/mesh5.svg', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
+const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/grid.js', 'core/gridgame.js', 'core/remarks.js', 'core/line.js', 'core/linegame.js', 'line5/', 'puzzles/line5/index.json', 'icons/games/line5.svg', 'grid5/', 'plan5/', 'puzzles/grid5/index.json', 'puzzles/plan5/index.json', 'icons/games/grid5.svg', 'icons/games/plan5.svg', 'core/swap.js', 'core/swapgame.js', 'hash5/', 'mesh5/', 'puzzles/hash5/index.json', 'puzzles/mesh5/index.json', 'icons/games/hash5.svg', 'icons/games/mesh5.svg', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
   'core/word5.css', 'brand/pagewallpaper.jpg', 'brand/logo-small.png', 'icons/games/clue5.svg', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/answers-v1.r13.txt', 'dict/excluded-v1.r13.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
 
 self.addEventListener('install', e => {
@@ -18,10 +18,11 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 // Network first, fall back to cache: a deploy shows up straight away when online,
-// and everything still works offline.
+// and everything still works offline. 'no-cache' makes the browser ask the server whether a file
+// has changed; without it GitHub Pages' 10-minute cache lifetime could serve the old one.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
     if (r.ok && new URL(e.request.url).origin === location.origin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
