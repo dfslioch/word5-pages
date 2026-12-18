@@ -63,11 +63,15 @@
   function replay() {
     board = W5Marks.rot13(puzzle.g); get = W5Drop.supply(date); found = [];
     drawn = [0, 0, 0, 0, 0, 0, 0, 0];
-    prog.moves.forEach(function (m) {
+    // games begun before the 10-word steps keep the letters they were played with
+    if (!prog.moves.length) prog.ramp = 2;
+    prog.moves.forEach(function (m, k) {
       found.push(m.map(function (i) { return board[i]; }).join(''));
-      board = W5Drop.drop(board, m, drawn, get).board;
+      board = W5Drop.drop(board, m, drawn, get, wordsBefore(k)).board;
     });
   }
+
+  function wordsBefore(n) { return prog.ramp === 2 ? n : undefined; }
 
   // ---------- time ----------
   // As in grid5: the clock starts with the first word and keeps running while the app is closed.
@@ -211,7 +215,7 @@
     if (!prog.startedDate) prog.startedDate = W5Clock.today(); // a streak day must be STARTED on its own day
     prog.playedDate = W5Clock.today();
     if (!prog.ends) { prog.ends = W5Clock.now() + W5Drop.HOURS * 3600000; ticker = setInterval(tick, 500); }
-    var next = W5Drop.drop(board, p, drawn, get);
+    var next = W5Drop.drop(board, p, drawn, get, wordsBefore(prog.moves.length));
     prog.moves.push(p); found.push(w); prog.score = W5Drop.score(found.length); save();
     note(w + ' \u2713'); showTime(); drawStatus();
     if (everyday && !everyday.has(w)) remark(W5Remarks.pick());
@@ -304,7 +308,7 @@
   }
   function helpBody(body) {
     ['Find five-letter words by swiping through touching tiles, in any of eight directions, using each tile once. Lift to enter the word. A wrong swipe costs nothing: slide off the board to give one up.',
-     'The word\u2019s tiles vanish, the letters above fall and new ones drop in. There is no undo, so choose what to clear. Everyone gets the same new letters in each column, and a column that is used a lot gets trickier letters.',
+     'The word\u2019s tiles vanish, the letters above fall and new ones drop in. There is no undo, so choose what to clear. Everyone gets the same new letters in each column, and the new letters get trickier every 10 words you find.',
      'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
      'Score: 1 point for every ' + W5Drop.PER_POINT + ' words. ' + W5Drop.WIN + ' points or more counts as a win.',
      'You have ' + W5Drop.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like. The game also ends if no words are left.',

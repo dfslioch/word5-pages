@@ -3,6 +3,7 @@
 // of touching tiles (8 directions), no tile twice. Their letters vanish, the letters above fall,
 // and new ones come in at the top of each column.
 //
+// The new letters get harder every WORDS words the player has found.
 // HISTORY: the new letters are generated here, on the player's device, from the date. Everything
 // that decides them (WEIGHTS, the difficulty steps, the seed text) belongs to generator G1 and
 // must NEVER change. A different mix is G2 with its own start date; keep G1 as it is.
@@ -17,9 +18,11 @@
   // How often each letter a..z appears, per thousand, in the answer words of list v1.
   var WEIGHTS = [84, 24, 39, 49, 115, 19, 26, 32, 58, 3, 19, 56, 28, 48, 65, 33, 2, 72, 52, 59, 39, 13, 18, 4, 38, 5];
   var VOWELS = 'aeiou', CONSONANTS = 'bcdfghjklmnpqrstvwxyz', TRICKY = 'jkqvxz';
-  // Every STEP letters down a column the mix gets harder, up to TOP steps.
-  var STEP = 6, TOP = 5;
-  function level(n) { return Math.min(TOP, Math.floor(n / STEP)); }
+  // Every WORDS words found the mix gets harder, up to TOP steps (David, 2026-12-18).
+  var WORDS = 10, TOP = 5;
+  function level(words) { return Math.min(TOP, Math.floor(words / WORDS)); }
+  // Games saved before that change stepped up with depth in the column; they replay that way.
+  function depthLevel(n) { return Math.min(TOP, Math.floor(n / 6)); }
   // One letter of "set" at difficulty "lv": the tricky ones grow more likely.
   function pick(rng, set, lv) {
     var w = [], total = 0;
@@ -37,13 +40,15 @@
     return rng.shuffle(b);
   }
 
-  // The new letters for one day: each column has its own stream, so the nth letter into a column
-  // is the same for everyone whatever order they play in. get(column, n), n from 0.
+  // The new letters for one day: each column has its own stream. get(column, n, words), n from 0,
+  // words = how many had been found before the one being cleared. Letters come in blocks of five,
+  // and a block keeps the level in force when its first letter was needed. Without "words" (old
+  // saved games) the level comes from the depth in the column.
   function supply(date) {
     var cols = [];
-    return function (col, n) {
+    return function (col, n, words) {
       var s = cols[col] || (cols[col] = { rng: Seed.mulberry32(Seed.fnv1a(Seed.seedString('drop5', 'L1', 'G1', date) + '|' + col)), made: [] });
-      while (s.made.length <= n) s.made.push.apply(s.made, block(s.rng, level(s.made.length)));
+      while (s.made.length <= n) s.made.push.apply(s.made, block(s.rng, words === undefined ? depthLevel(s.made.length) : level(words)));
       return s.made[n];
     };
   }
@@ -78,7 +83,7 @@
   // Remove the tiles of a word. "drawn" counts the letters each column has had so far and is
   // updated. Returns the new board, how many rows each tile now at i has fallen (moved), and
   // which columns took new letters.
-  function drop(board, path, drawn, get) {
+  function drop(board, path, drawn, get, words) {
     var out = new Array(WIDTH * HEIGHT), moved = new Array(WIDTH * HEIGHT);
     for (var col = 0; col < WIDTH; col++) {
       var kept = [];
@@ -91,7 +96,7 @@
       // the first new letter lands lowest: it is the first to fall in
       for (var g = 0; g < gaps; g++) {
         var at = (gaps - 1 - g) * WIDTH + col;
-        out[at] = get(col, drawn[col] + g); moved[at] = gaps;
+        out[at] = get(col, drawn[col] + g, words); moved[at] = gaps;
       }
       drawn[col] += gaps;
     }
