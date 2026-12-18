@@ -115,9 +115,7 @@
       b.appendChild(go); app.appendChild(b);
     }
     clockEl = el('span');
-    // always say whether a word may use a letter twice
-    var chip = el('span', { 'class': 'gr-reuse' + (prog.reuse ? ' on' : ''), text: 'reuse ' + (prog.reuse ? 'on' : 'off') });
-    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: GAME + ' #' + puzzle.n }), chip, clockEl]));
+    app.appendChild(el('div', { 'class': 'c5-meta' }, [el('span', { text: GAME + ' #' + puzzle.n }), clockEl]));
     statsEl = el('div', { 'class': 'gr-stats', 'aria-live': 'polite' });
     app.appendChild(statsEl);
     wordEl = el('div', { 'class': 'gr-word', 'aria-live': 'polite' });
