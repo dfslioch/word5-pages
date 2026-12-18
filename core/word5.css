@@ -80,7 +80,7 @@ footer a { color: var(--palette-teal); }
 .home-intro { text-align: center; padding: var(--space-5) 0; }
 .home-intro h1 { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 2rem; color: var(--cyan); }
 .home-intro p { margin: 0; font-size: 1.2rem; font-weight: 600; color: var(--cyan); }
-.home .w5-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); justify-content: center; }
+.home .w5-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .home .w5-card { background: var(--surface); border-color: #e2e6e6; border-radius: 12px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .home .w5-card:hover, .home .w5-card:focus-visible { border-color: var(--accent-orange); box-shadow: 0 4px 16px rgba(228,112,29,.18); transform: translateY(-2px); }
 .home .w5-card h2 { font-size: 1.15rem; text-transform: none; margin: var(--space-2) 0 var(--space-1); }
