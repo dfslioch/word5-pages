@@ -204,12 +204,13 @@
       return Number(hit.getAttribute('data-i'));
     }
     function spell() { return path.map(function (i) { return prog.cells[i]; }).join(''); }
-    // each step of a swipe is a darker shade; a reused tile takes the shade of its latest step
+    // With reuse on, each step of a swipe is a darker shade (a reused tile takes that of its latest
+    // step). With reuse off every selected tile is the same teal, so the look tells the two apart.
     function mark() {
       Array.prototype.forEach.call(boardEl.children, function (t, i) {
         var step = path.lastIndexOf(i) + 1;
         t.classList.toggle('on', step > 0 || picked === i);
-        for (var s = 1; s <= W5Grid.LENGTH; s++) t.classList.toggle('s' + s, s === step);
+        for (var s = 1; s <= W5Grid.LENGTH; s++) t.classList.toggle('s' + s, prog.reuse && s === step);
       });
     }
 
