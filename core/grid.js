@@ -88,10 +88,28 @@
     return { count: count, grids: grids };
   }
 
+  // The fewest swaps (up to "max") that turn one layout into another, as pairs of tile numbers,
+  // or null. Used to show which letters were swapped with which.
+  function swapPairs(from, to, max) {
+    function search(g, depth) {
+      if (g === to) return [];
+      if (!depth) return null;
+      for (var a = 0; a < g.length; a++) for (var b = a + 1; b < g.length; b++) {
+        if (g[a] === g[b]) continue;
+        var t = g.split(''); t[a] = g[b]; t[b] = g[a];
+        var rest = search(t.join(''), depth - 1);
+        if (rest) return [[a, b]].concat(rest);
+      }
+      return null;
+    }
+    for (var n = 0; n <= max; n++) { var found = search(from, n); if (found) return found; }
+    return null;
+  }
+
   // 1 point for every 10% of the target reached; not capped.
   function score(found, target) { return Math.floor(found * 10 / target); }
   // Words needed for the next point.
   function nextAt(found, target) { return Math.ceil((score(found, target) + 1) * target / 10); }
 
-  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, score: score, nextAt: nextAt };
+  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, swapPairs: swapPairs, score: score, nextAt: nextAt };
 });

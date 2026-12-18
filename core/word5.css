@@ -146,5 +146,8 @@ footer a { color: var(--palette-teal); }
 .gr-compare p { flex-basis: 100%; margin: 0; text-align: center; font-size: .9rem; }
 .gr-mini { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin-top: var(--space-1); }
 .gr-mini span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #e4e4e4; color: var(--ink); text-transform: uppercase; }
-.gr-mini span.moved { background: var(--accent-orange); color: var(--on-accent); }
+.gr-mini span.swap1 { background: var(--accent-orange); color: var(--on-accent); }
+.gr-mini span.swap2 { background: var(--accent-sky); color: var(--on-accent); }
+.gr-mini span.swap1.swap2 { background: linear-gradient(135deg, var(--accent-orange) 50%, var(--accent-sky) 50%); }
+.gr-boards { margin-bottom: var(--space-3); clear: both; }
 .gr-missed strong { font-weight: 800; color: var(--palette-teal); }

@@ -293,32 +293,42 @@
   }
 
   // ---------- result and sharing ----------
-  var resultPanel;
+  var resultPanel, yourPar = null; // plan5: par of the board after your swaps, once worked out
   function shareText() {
+    var yours = PLAN && yourPar !== null;
     return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
-      plural(prog.found.length, 'word') + ' \u00b7 par ' + par() + ' \u00b7 target ' + target(),
+      plural(prog.found.length, 'word') + ' \u00b7 par ' + par() + (yours ? ' (' + yourPar + ')' : '') + ' \u00b7 target ' + target() + (yours ? ' (' + total.list.length + ')' : ''),
       'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
   }
   function showResult() {
     resultPanel = resultPanel || W5Shell.panel('result');
     var b = resultPanel.body, now = W5Stats.currentStreak(stats, W5Clock.today()), list = total.list;
-    b.textContent = '';
-    b.appendChild(el('p', { text: 'you found ' + plural(prog.found.length, 'word') + '. par ' + par() + ' (everyday words, worth 10 points), target ' + target() + ' (every word).' }));
-    if (PLAN) { // compare like with like: everyday words in the dealt grid, yours, and the best possible
-      var line = el('p'), reuse = prog.reuse, cells = prog.cells;
-      b.appendChild(line);
+    b.textContent = ''; yourPar = null;
+    var share = el('pre');
+    function row(name, p, t) { return name + ' board: par ' + p + ', target ' + t; }
+    b.appendChild(el('p', { text: 'you found ' + plural(prog.found.length, 'word') + ' from a possible ' + list.length + '.' }));
+    var rows = el('div', { 'class': 'gr-boards' });
+    b.appendChild(rows);
+    rows.appendChild(el('div', { text: PLAN ? row('dealt', par(), target()) : 'board: par ' + par() + ', target ' + target() }));
+    if (PLAN) { // your board and the best one: par (everyday words) and target (every word)
+      var reuse = prog.reuse, cells = prog.cells, yourRow = el('div'), bestRow = el('div');
+      rows.appendChild(yourRow); rows.appendChild(bestRow);
       var boards = el('div', { 'class': 'gr-compare' });
       b.appendChild(boards);
       W5Shell.loadCheckLists(listVersion).then(function (sets) {
         var common = W5Grid.trie(Array.from(sets.answers)), mine = W5Grid.find(cells, common, reuse).length;
-        compare(boards, cells, mine, common, reuse);
-        line.textContent = 'your board after swaps: par ' + mine + ', target ' + list.length + ' (dealt: par ' + par() + ', target ' + target() + '). the best possible swapping gave par ' + puzzle.b[reuse ? 1 : 0] + '.';
+        yourPar = mine; share.textContent = shareText();
+        yourRow.textContent = row('your', mine, list.length);
+        compare(boards, cells, mine, common, reuse, function (p, layout) {
+          bestRow.textContent = row('best', p, W5Grid.find(layout, words, reuse).length);
+        });
       }, function () {});
     }
     var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
       : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
     b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
-    b.appendChild(el('pre', { text: shareText() }));
+    share.textContent = shareText();
+    b.appendChild(share);
     var btn = el('button', { type: 'button', 'class': 'w5-btn', text: 'copy to share' });
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
@@ -326,7 +336,7 @@
     b.appendChild(btn);
     var missed = list.filter(function (w) { return prog.found.indexOf(w) < 0; });
     if (missed.length) {
-      b.appendChild(el('p', { text: 'words you missed (everyday words, which make up par, are in bold):' }));
+      b.appendChild(el('p', { text: 'words you missed from your board (everyday words, which make up par, are in bold):' }));
       var box = el('div', { 'class': 'gr-missed', text: missed.join(' ') });
       b.appendChild(box);
       // the plain list stays if the everyday list cannot be loaded
@@ -342,7 +352,7 @@
   }
   // plan5 result: your layout beside the best one, moved letters highlighted, both turned as you
   // played. "Best" means the most everyday words (par), which is what scoring rests on.
-  function compare(box, cells, mine, common, reuse) {
+  function compare(box, cells, mine, common, reuse, onBest) {
     var dealt = W5Marks.rot13(puzzle.g);
     if (cells.length !== dealt.length) return; // a result saved on the old 5x5 board
     box.textContent = 'working out the best swap\u2026';
@@ -351,7 +361,9 @@
       var others = best.grids.length - 1;
       box.textContent = '';
       box.appendChild(miniBoard('yours \u00b7 par ' + mine, cells, dealt));
-      box.appendChild(miniBoard('best \u00b7 par ' + best.count, top ? cells : best.grids[0], dealt));
+      var layout = top ? cells : best.grids[0];
+      box.appendChild(miniBoard('best \u00b7 par ' + best.count, layout, dealt));
+      onBest(best.count, layout);
       var note = (top ? 'yours is a best possible layout. ' : '') + (others ? plural(others, 'other layout') + ' ' + (others === 1 ? 'does' : 'do') + ' as well.' : '');
       if (note) box.appendChild(el('p', { text: note }));
     }, 50);
@@ -359,8 +371,11 @@
   function miniBoard(title, layout, dealt) {
     var grid = el('div', { 'class': 'gr-mini' }), turn = prog.turn || 0;
     grid.style.setProperty('--n', side());
+    // each swapped pair has its own colour; a tile used by both swaps shows both
+    var pairs = W5Grid.swapPairs(dealt, layout, puzzle.s) || [];
     for (var i = 0; i < layout.length; i++) {
-      var tile = el('span', { 'class': layout[i] === dealt[i] ? '' : 'moved', text: layout[i] }), at = place(i, turn);
+      var colours = pairs.map(function (p, k) { return p.indexOf(i) >= 0 ? 'swap' + (k + 1) : ''; }).filter(Boolean);
+      var tile = el('span', { 'class': colours.join(' '), text: layout[i] }), at = place(i, turn);
       tile.style.gridRow = String(at[0] + 1); tile.style.gridColumn = String(at[1] + 1);
       grid.appendChild(tile);
     }
@@ -405,7 +420,7 @@
       'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Score: 1 point for every 10% of par, so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points or more counts as a win.',
       'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
       'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.'];
-    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Par and target come from the grid as dealt and do not change; a good plan lets you beat them. What your swaps did is shown at the end.');
+    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Your score is measured against the par of the board as dealt, and that par and target are shown while you play. Your swaps give your board its own par and target, which may be higher; they are shown at the end.');
     text.forEach(function (t) { body.appendChild(el('p', { text: t })); });
   }
 })();
