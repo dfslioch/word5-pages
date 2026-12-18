@@ -86,7 +86,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-18 · 76907ccc6e';
+  var VERSION = '2026-12-18 · adea939f2d';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -129,6 +129,8 @@
   function init(opts) {
     opts = opts || {};
     var game = opts.game || null;
+    // when each game was last opened, for the entry page's order (not part of a backup)
+    if (game) try { localStorage.setItem('word5.recent.' + game, String(Date.now())); } catch (e) {}
 
     // Header + hamburger menu
     var burger = el('button', { 'class': 'w5-burger', type: 'button', 'aria-label': 'menu', 'aria-expanded': 'false', text: '\u2630' });
