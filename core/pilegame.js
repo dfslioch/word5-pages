@@ -279,7 +279,7 @@
     });
   }
   function helpBody(body) {
-    ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only white, teal-edged tiles can be taken: a grey tile is still under another. Taking a tile frees the ones beneath it.',
+    ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only the brighter tiles can be taken: a darker one is still under another. Taking a tile frees the ones beneath it.',
      'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
      'A wrong word goes back on the pile. \u201cundo\u201d puts back your last tile, and pressing a letter in your word puts back that one and all after it. None of this costs anything but time.',
      'The first word is free: the clock starts when you find it. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
