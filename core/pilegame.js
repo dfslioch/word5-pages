@@ -137,7 +137,7 @@
       var open = W5Pile.free(map, pile, i);
       var b = el('button', { type: 'button', 'class': 'pl-tile' + (open ? ' free' : ''), 'data-i': String(i), text: letters[i],
         'aria-label': letters[i] + ', layer ' + (t.layer + 1) + (open ? '' : ', covered') });
-      b.style.left = t.x * 10 + '%'; b.style.top = t.y * 100 / 12 + '%'; b.style.zIndex = String(5 - t.layer);
+      b.style.left = t.x * 10 + '%'; b.style.top = t.y * 10 + '%'; b.style.zIndex = String(5 - t.layer);
       // act on the touch itself (the clock is running); "click" with no pointer is the keyboard
       b.onpointerdown = function (e) { if (!e.button) { e.preventDefault(); pick(i); } };
       b.onclick = function (e) { if (!e.detail) pick(i); };
