@@ -171,3 +171,15 @@ footer a { color: var(--palette-teal); }
 .dr-box.gr-box { flex: 0 1 calc((min(100vw, 26rem) - 8px) * 3 / 4); margin: 0 calc(var(--space-2) * -1 + 4px); }
 .dr-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 3px; overflow: hidden; touch-action: none; user-select: none; width: min(100cqw, 100cqh * 4 / 3); aspect-ratio: 4 / 3; container-type: inline-size; }
 .dr-board .gr-tile { font-size: min(1.5rem, 7cqw); }
+
+/* ---- pile5: tiles placed by position, higher layers on top ---- */
+.pl-board { position: relative; width: min(100%, 22rem); width: min(100cqw, 22rem, 100cqh * 5 / 6 - 4px); aspect-ratio: 5 / 6; container-type: inline-size; touch-action: manipulation; user-select: none; }
+.pl-tile { position: absolute; width: 20%; height: 16.667%; padding: 0; border: 1px solid #6f7b7b; border-radius: var(--radius-sm); background: #b9c4c3; color: var(--ink);
+           box-shadow: 0 3px 0 #4c5858; font: inherit; font-size: 1.6rem; font-size: 10cqw; font-weight: 700; text-transform: uppercase; cursor: default; }
+.pl-tile.free { background: #fff; cursor: pointer; }
+.pl-tile.hint, .pl-tile.found { background: var(--palette-teal); color: var(--white); }
+.pl-slots { flex: none; display: flex; justify-content: center; gap: 6px; margin: var(--space-1) 0 var(--space-3); }
+.pl-slot { width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--palette-teal); border-radius: var(--radius-sm); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; }
+.pl-slots.wrong .pl-slot { background: #f08c00; border-color: #f08c00; color: var(--white); }
+.pl-slots.right .pl-slot { background: var(--palette-teal); color: var(--white); }
+.pl-done { flex: none; height: 1.6rem; margin-top: var(--space-2); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; font-size: .9rem; }

@@ -41,6 +41,12 @@
       "name": "drop5",
       "blurb": "clear words and watch new letters fall",
       "status": "beta"
+    },
+    {
+      "id": "pile5",
+      "name": "pile5",
+      "blurb": "unstack six words against the clock",
+      "status": "beta"
     }
   ]
 }
