@@ -175,7 +175,7 @@ footer a { color: var(--palette-teal); }
 /* ---- pile5: tiles placed by position, higher layers on top ---- */
 .pl-board { position: relative; width: min(100%, 22rem); width: min(100cqw, 22rem, 100cqh * 5 / 6 - 4px); aspect-ratio: 5 / 6; container-type: inline-size; touch-action: manipulation; user-select: none; }
 .pl-tile { position: absolute; width: 20%; height: 16.667%; padding: 0; border: 1px solid #6f7b7b; border-radius: var(--radius-sm); background: #b9c4c3; color: var(--ink);
-           box-shadow: 0 3px 0 #4c5858; font: inherit; font-size: 1.6rem; font-size: 10cqw; font-weight: 700; text-transform: uppercase; cursor: default; }
+           box-shadow: 0 3px 0 #4c5858; font: inherit; font-size: 2.2rem; font-size: 14.5cqw; line-height: 1; font-weight: 700; text-transform: uppercase; cursor: default; }
 .pl-tile.free { background: #fff; cursor: pointer; }
 .pl-tile.hint, .pl-tile.found { background: var(--palette-teal); color: var(--white); }
 .pl-slots { flex: none; display: flex; justify-content: center; gap: 6px; margin: var(--space-1) 0 var(--space-3); }
