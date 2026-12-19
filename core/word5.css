@@ -5,7 +5,7 @@ body { background: var(--surface); color: var(--ink); font-family: var(--font-sa
 .w5-header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
              background: var(--cyan); color: var(--white); position: sticky; top: 0; z-index: 10; }
 .w5-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; text-transform: lowercase; flex: 1; }
-.w5-burger { background: none; border: 0; color: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.w5-burger { background: none; border: 0; color: inherit; line-height: 0; cursor: pointer; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
 .w5-burger:focus-visible, .w5-menu button:focus-visible, .w5-card:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
 .w5-menu { position: absolute; top: 100%; left: var(--space-3); min-width: 14rem; background: var(--surface); color: var(--ink);
            border-radius: var(--radius-md); border: 1px solid var(--palette-teal); padding: var(--space-2); display: none; }

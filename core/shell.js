@@ -86,7 +86,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-19 · e01c62467d';
+  var VERSION = '2026-12-19 · 825a796b05';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -133,7 +133,9 @@
     if (game) try { localStorage.setItem('word5.recent.' + game, String(Date.now())); } catch (e) {}
 
     // Header + hamburger menu
-    var burger = el('button', { 'class': 'w5-burger', type: 'button', 'aria-label': 'menu', 'aria-expanded': 'false', text: '\u2630' });
+    var burger = el('button', { 'class': 'w5-burger', type: 'button', 'aria-label': 'menu', 'aria-expanded': 'false' });
+    // drawn, not the font character, which some browsers cannot show
+    burger.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>';
     var menu = el('nav', { 'class': 'w5-menu', 'aria-label': 'menu' });
     var header = el('header', { 'class': 'w5-header' }, [burger, el('h1', { text: opts.title || 'word5' }), el('img', { src: ROOT + 'icons/icon-64.png', alt: 'word5', width: '36', height: '36' }), menu]);
     // The entry page shows the company logo in a white lozenge (as on sliochsoftware.ca) instead of a title.
