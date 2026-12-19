@@ -96,6 +96,8 @@ footer a { color: var(--palette-teal); }
 /* ---- swap games (Hash5, Mesh5) ---- */
 .sw-board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px;
             width: min(100%, 24rem); width: min(100cqw, 100cqh, 24rem); aspect-ratio: 1; container-type: inline-size; }
+/* the board sits under the heading line, not centred in the spare height */
+.sw-box.c5-boardbox { flex: 0 1 calc(min(100vw - 16px, 24rem) + 8px); align-items: flex-start; margin-top: var(--space-2); }
 .sw-tile { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: #e4e4e4; color: var(--ink);
            font: inherit; font-size: 1.75rem; font-size: min(2rem, 10cqw); font-weight: 700; text-transform: uppercase; cursor: grab; touch-action: none; user-select: none; }
 .sw-tile[data-m="g"] { background: var(--palette-teal); color: var(--white); cursor: default; }

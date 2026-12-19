@@ -68,7 +68,7 @@
     boardEl = el('div', { 'class': 'sw-board', 'aria-label': 'board' });
     leftEl = el('div', { 'class': 'sw-left', 'aria-live': 'polite' });
     actionEl = el('div');
-    app.appendChild(el('div', { 'class': 'c5-boardbox' }, [boardEl])); app.appendChild(leftEl); app.appendChild(actionEl);
+    app.appendChild(el('div', { 'class': 'c5-boardbox sw-box' }, [boardEl])); app.appendChild(leftEl); app.appendChild(actionEl);
     draw();
   }
 
