@@ -37,7 +37,7 @@
       var p = document.createElement('p'); p.textContent = g.blurb;
       var i = document.createElement('img'); i.className = 'w5-icon'; i.src = 'icons/games/' + g.id + '.svg'; i.alt = ''; i.width = i.height = 44;
       a.appendChild(i); a.appendChild(h); a.appendChild(p);
-      var tag = { soon: 'coming soon', beta: 'beta' }[g.status];
+      var tag = { soon: 'coming soon', beta: 'beta', alpha: 'alpha' }[g.status];
       if (tag) { var t = document.createElement('span'); t.className = 'w5-tag'; t.textContent = tag; h.appendChild(document.createTextNode(' ')); h.appendChild(t); }
       var s = document.createElement('span'); s.className = 'w5-today'; s.setAttribute('data-game', g.id);
       a.appendChild(s);

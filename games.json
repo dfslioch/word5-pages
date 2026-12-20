@@ -53,6 +53,12 @@
       "name": "cram5",
       "blurb": "fit all the words into the grid",
       "status": "beta"
+    },
+    {
+      "id": "hive5",
+      "name": "hive5",
+      "blurb": "make words from the honeycomb",
+      "status": "alpha"
     }
   ]
 }

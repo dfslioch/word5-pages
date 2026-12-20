@@ -219,3 +219,17 @@ footer a { color: var(--palette-teal); }
 .cr-float { display: none; position: fixed; z-index: 30; width: 96px; line-height: 32px; text-align: center; pointer-events: none; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
 .cr-cursor { display: none; position: fixed; left: 0; top: 0; z-index: 31; pointer-events: none; }
 .cr-cursor span { position: absolute; box-sizing: border-box; border: 2px solid var(--accent-orange); border-radius: 50%; box-shadow: 0 0 0 1px var(--white); }
+
+/* ---- hive5 ---- */
+.hv-box.gr-box { flex: 0 1 22rem; align-self: stretch; justify-content: center; }
+.hv-comb { width: 100%; height: 100%; max-width: 23rem; max-height: 23rem; background: #bfdedb; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hv-cell { cursor: pointer; }
+.hv-cell polygon { fill: #e7d1a0; stroke: #b09159; stroke-width: .9; stroke-linejoin: round; }
+.hv-cell text { fill: var(--ink); font-family: inherit; font-weight: 700; font-size: 14px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.hv-cell.queen polygon { fill: var(--palette-teal); stroke: #004c49; }
+.hv-cell.queen text { fill: var(--white); font-size: 18px; }
+.hv-cell.on polygon { fill: #8fd0cb; }
+.hv-cell.queen.on polygon { fill: #38a29d; }
+.hv-trail { fill: none; stroke: var(--accent-orange); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; pointer-events: none; }
+.hv-choices { display: flex; justify-content: center; gap: var(--space-2); height: 2.2rem; flex: none; margin: var(--space-1) 0; }
+.hv-choice { border: 0; border-radius: 6px; background: #e7d1a0; box-shadow: 0 3px 0 #b09159; color: var(--ink); font: inherit; font-weight: 700; text-transform: uppercase; padding: 0 var(--space-3); cursor: pointer; }
