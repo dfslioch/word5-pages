@@ -134,7 +134,7 @@
   function drawComb() {
     var letters = view(), R = W5Hive.R;
     combEl.textContent = '';
-    var size = (R - 0.6) * 0.9; // drawn a little small, to open up the gaps; touch areas are unchanged
+    var size = R - 1.5; // drawn a little small, to leave a gap; touch areas are unchanged
     W5Hive.CENTRES.forEach(function (c, i) {
       var points = [];
       for (var k = 0; k < 6; k++) {
@@ -219,7 +219,7 @@
       trailEl.setAttribute('points', points.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '));
       var t = W5Hive.trace(points);
       light(t.cells); infoEl.textContent = '';
-      note(W5Hive.read(points, view(), []).literal);
+      note(typed + W5Hive.read(points, view(), []).literal);
     };
     combEl.onpointerup = function (e) {
       if (!points) return;
@@ -229,8 +229,7 @@
         var c = W5Hive.cellAt(path[0].x, path[0].y, W5Hive.R);
         return type(view()[c]);
       }
-      typed = '';
-      swiped(W5Hive.read(path, view(), list));
+      swiped(path);
     };
     combEl.onpointercancel = function () { points = null; light([]); trailEl.setAttribute('points', ''); note(typed); };
   }
@@ -247,23 +246,35 @@
     if (k === 'backspace') { typed = typed.slice(0, -1); note(typed); }
     else if (k.length === 1 && base.indexOf(k) >= 0) type(k);
   });
-  // what a swipe meant: one word goes straight in; if it could be several, the player picks
-  function swiped(got) {
+  // What a swipe meant. It carries on from any letters already entered, unless it spells five by
+  // itself. One word goes straight in; if it could be several, the player picks; fewer than five
+  // letters stay, to be finished with another swipe or with taps.
+  function swiped(path) {
+    var letters = view(), got = W5Hive.read(path, letters, list, typed);
+    if (typed && got.literal.length === W5Hive.LENGTH) { typed = ''; got = W5Hive.read(path, letters, list); }
     infoEl.textContent = '';
+    if (!got.words.length) {
+      var all = typed + got.literal;
+      if (all.length > W5Hive.LENGTH) return note(typed + ' \u00b7 too many letters');
+      if (all.length < W5Hive.LENGTH) { typed = all; return note(typed); }
+      typed = '';
+      return submit(all);
+    }
     var usable = got.words.filter(function (w) { return w.indexOf(base[0]) >= 0; });
     var fresh = usable.filter(function (w) { return prog.found.indexOf(w) < 0; });
-    if (fresh.length === 1) return submit(fresh[0]);
+    if (fresh.length === 1) { typed = ''; return submit(fresh[0]); }
     if (fresh.length > 1) {
       note('which word?');
       fresh.slice(0, 4).forEach(function (w) {
         var b = el('button', { type: 'button', 'class': 'hv-choice', text: w });
-        b.onclick = function () { infoEl.textContent = ''; submit(w); };
+        b.onclick = function () { infoEl.textContent = ''; typed = ''; submit(w); };
         infoEl.appendChild(b);
       });
       return;
     }
-    if (usable.length) return submit(usable[0]); // says "already found"
-    submit(got.words[0] || got.literal);
+    var w = usable[0] || got.words[0]; // "already found", or "needs" the centre letter
+    typed = '';
+    submit(w);
   }
   function submit(w) {
     if (prog.done) return;
@@ -352,7 +363,7 @@
   }
   function helpBody(body) {
     ['Find as many five-letter words as you can from the seven letters. Every word must use the centre letter. Letters may be used more than once.',
-     'Swipe or tap. To swipe, start on the first letter and slide to each of the others in turn: where you start, turn, pause and lift is what counts, so passing over a letter does no harm. For a double letter, pause on it, or leave and come back. If a swipe could mean more than one word, you are asked which.',
+     'Swipe or tap. To swipe, start on the first letter and slide to each of the others in turn: where you start, turn, pause and lift is what counts. Fewer than five letters stay on screen: carry on with another swipe or by tapping. For a double letter, lift, then start again on that letter. If a swipe could mean more than one word, you are asked which.',
      'To tap, press the letters one at a time; the fifth enters the word. A wrong word costs nothing. \u201crotate\u201d turns the outer letters.',
      'Any word in the word5 dictionary counts, plurals included. Excluded words do not. No hive holds an S.',
      'Par is the number of everyday words the letters can make, and target is the number of all words. Score: 1 point for every 10% of par, so unusual words can take you past 10 points. ' + W5Hive.WIN + ' points or more counts as a win.',

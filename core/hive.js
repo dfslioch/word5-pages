@@ -101,16 +101,17 @@
     if (cells.length) { anchors[0] = 2; anchors[cells.length - 1] = 2; }
     return { cells: cells, anchors: anchors };
   }
-  // can the word be read along the cells, using the first, the last and every anchor of this strength?
+  // can these letters be read along the cells, using the first, the last and every anchor of this
+  // strength? Each letter needs its own visit: a swipe never doubles a letter by itself.
   function fits(word, letters, t, strength) {
+    var size = word.length;
     var cells = t.cells, last = cells.length - 1;
     var need = Object.keys(t.anchors).map(Number).filter(function (k) { return t.anchors[k] >= strength; });
-    if (need.length > LENGTH || letters[cells[0]] !== word[0] || letters[cells[last]] !== word[LENGTH - 1]) return false;
+    if (need.length > size || letters[cells[0]] !== word[0] || letters[cells[last]] !== word[size - 1]) return false;
     var used = [0];
     return (function go(n, j) {
-      if (n === LENGTH) return j === last && need.every(function (k) { return used.indexOf(k) >= 0; });
-      // a doubled letter may stay on the same cell
-      for (var k = word[n] === word[n - 1] ? j : j + 1; k <= last; k++) {
+      if (n === size) return j === last && need.every(function (k) { return used.indexOf(k) >= 0; });
+      for (var k = j + 1; k <= last; k++) {
         if (letters[cells[k]] !== word[n]) continue;
         used.push(k);
         var ok = go(n + 1, k);
@@ -120,16 +121,20 @@
       return false;
     })(1, 0);
   }
-  // { literal: the letters at the anchors, words: those from the list that the swipe could mean }
-  function read(points, letters, list) {
+  // { literal: the letters at the anchors, words: those from the list that the swipe could complete }
+  // prefix: letters already entered, which this swipe carries on from
+  function read(points, letters, list, prefix) {
+    prefix = prefix || '';
     var t = trace(points);
     var literal = Object.keys(t.anchors).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return letters[t.cells[k]]; }).join('');
     var words = [];
-    if (t.cells.length) {
-      words = list.filter(function (w) { return fits(w, letters, t, 1); });
+    if (t.cells.length && prefix.length < LENGTH) {
+      var open = list.filter(function (w) { return w.indexOf(prefix) === 0; });
+      var rest = function (strength) { return function (w) { return fits(w.slice(prefix.length), letters, t, strength); }; };
+      words = open.filter(rest(1));
       // a slight kink may not have been meant
-      if (!words.length) words = list.filter(function (w) { return fits(w, letters, t, 2); });
-      if (words.indexOf(literal) >= 0) words = [literal];
+      if (!words.length) words = open.filter(rest(2));
+      if (words.indexOf(prefix + literal) >= 0) words = [prefix + literal];
     }
     return { literal: literal, words: words };
   }
