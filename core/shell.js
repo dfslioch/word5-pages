@@ -86,7 +86,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-20 · ad80f52f0d';
+  var VERSION = '2026-12-20 · a513df8b45';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -214,6 +214,18 @@
         };
         check.body.appendChild(el('p', { text: 'type a five-letter word to see what word5 makes of it.' }));
         check.body.appendChild(input); check.body.appendChild(out); check.open(); input.focus();
+      });
+    }
+
+    // Entry page only: a code to scan, for showing word5 to someone else. The picture is ready made
+    // (icons/share-qr.svg), so it works offline and asks nothing of any other site.
+    if (!game) {
+      var share = panel('share');
+      item('share', function () {
+        share.body.textContent = '';
+        share.body.appendChild(el('img', { 'class': 'w5-qr', src: ROOT + 'icons/share-qr.svg', alt: 'QR code for word5.sliochsoftware.ca' }));
+        share.body.appendChild(el('p', { 'class': 'w5-qr-address', text: 'word5.sliochsoftware.ca' }));
+        share.open();
       });
     }
 
