@@ -147,7 +147,7 @@
   function drawFound() {
     if (!found.length) return;
     var b = el('button', { type: 'button', 'class': 'gr-latest', 'aria-label': 'show all ' + found.length + ' words found' }, [
-      el('span', { text: found.slice(-LATEST).reverse().join('  ') }), el('strong', { text: 'all ' + found.length + ' \u25b8' })]);
+      el('span', { text: found.slice(-LATEST).reverse().join('  ') }), el('strong', { text: 'all ' + found.length + ' ' }, [W5Shell.icon('more')])]);
     b.onclick = function () {
       wordsPanel = wordsPanel || W5Shell.panel('words found');
       var list = el('div', { 'class': 'gr-all' });
@@ -264,7 +264,7 @@
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
-    b.appendChild(btn);
+    b.appendChild(btn); W5Archive.offerNext(b, { start: meta.start, today: W5Clock.today(), current: date, progress: stats.progress, onOpen: function (d) { leave(ROOT + GAME + '/?d=' + d, d); } });
     if (found.length) {
       b.appendChild(el('p', { text: 'your words (everyday words are in bold):' }));
       var box = el('div', { 'class': 'gr-missed' });

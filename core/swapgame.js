@@ -157,7 +157,7 @@
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
-    b.appendChild(btn); resultPanel.open();
+    b.appendChild(btn); W5Archive.offerNext(b, { start: meta.start, today: W5Clock.today(), current: date, progress: stats.progress, onOpen: function (d) { leave(ROOT + GAME + '/?d=' + d, d); } }); resultPanel.open();
   }
   function shareFromMenu() {
     if (prog && prog.done) return showResult();

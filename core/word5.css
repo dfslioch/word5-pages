@@ -231,6 +231,9 @@ footer a { color: var(--palette-teal); }
 .hv-cell.queen text { fill: var(--white); font-size: 18px; }
 .hv-cell.on polygon { fill: #8fd0cb; }
 .hv-cell.queen.on polygon { fill: #38a29d; }
+.w5-sym svg { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+.w5-next { margin-left: .5rem; }
+.gr-word.pending { color: var(--accent-orange); }
 .hv-trail { fill: none; stroke: var(--accent-orange); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; pointer-events: none; }
 .hv-choices { display: flex; justify-content: center; gap: var(--space-2); height: 2.2rem; flex: none; margin: var(--space-1) 0; }
 .hv-choice { border: 0; border-radius: 6px; background: #e7d1a0; box-shadow: 0 3px 0 #b09159; color: var(--ink); font: inherit; font-weight: 700; text-transform: uppercase; padding: 0 var(--space-3); cursor: pointer; }

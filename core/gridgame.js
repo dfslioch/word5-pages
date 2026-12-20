@@ -154,7 +154,7 @@
   var total = null;
   function drawStatus() {
     actionEl.textContent = ''; listEl.textContent = '';
-    button('rotate \u21bb', rotate);
+    button('rotate ', rotate).appendChild(W5Shell.icon('rotate'));
     infoEl.textContent = '';
     statsEl.textContent = 'par ' + par() + ' \u00b7 target ' + target();
     if (!prog.ready) { // plan5 before play: make your swaps
@@ -178,7 +178,7 @@
     if (!prog.found.length) return;
     var latest = prog.found.slice(-LATEST).reverse();
     var b = el('button', { type: 'button', 'class': 'gr-latest', 'aria-label': 'show all ' + prog.found.length + ' words found' }, [
-      el('span', { text: latest.join('  ') }), el('strong', { text: 'all ' + prog.found.length + ' \u25b8' })]);
+      el('span', { text: latest.join('  ') }), el('strong', { text: 'all ' + prog.found.length + ' ' }, [W5Shell.icon('more')])]);
     b.onclick = function () {
       wordsPanel = wordsPanel || W5Shell.panel('words found');
       var list = el('div', { 'class': 'gr-all' });
@@ -331,7 +331,7 @@
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
-    b.appendChild(btn);
+    b.appendChild(btn); W5Archive.offerNext(b, { start: meta.start, today: W5Clock.today(), current: date, progress: stats.progress, onOpen: function (d) { leave(ROOT + GAME + '/?d=' + d, d); } });
     var missed = list.filter(function (w) { return prog.found.indexOf(w) < 0; });
     if (missed.length) {
       b.appendChild(el('p', { text: 'words you missed from your board (everyday words, which make up par, are in bold):' }));

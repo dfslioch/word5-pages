@@ -68,7 +68,31 @@
     });
     return out;
   }
-  // { cells: cells crossed in order, anchors: {index into cells: 2 strong, 1 weak} }
+  // Small circles drawn inside one cell, which ask for that letter twice. Returns the visits (indices
+  // into cells) that were circled: most of a full turn, one way round, with some width and height.
+  function circled(path, cells, at) {
+    var out = {}, cell = -1, sum = 0, xs = [], ys = [];
+    function restart() { sum = 0; xs = []; ys = []; }
+    function wide(a) { return Math.max.apply(null, a) - Math.min.apply(null, a) >= R * 0.25; }
+    for (var i = 1; i < path.length - 1; i++) {
+      var a = path[i - 1], p = path[i], b = path[i + 1], c = cellAt(p.x, p.y, R * 1.05);
+      if (c !== cell) { cell = c; restart(); }
+      if (c < 0) continue;
+      var ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
+      var turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180 / Math.PI;
+      if (Math.abs(turn) > 150) { restart(); continue; } // doubling back is not circling
+      sum += turn; xs.push(p.x); ys.push(p.y);
+      if (Math.abs(sum) < 300 || !wide(xs) || !wide(ys)) continue;
+      for (var j = 0; j < path.length; j++) { // the visit to this cell nearest the circle
+        var k = at[i - j] >= 0 && cells[at[i - j]] === c ? at[i - j] : at[i + j] >= 0 && cells[at[i + j]] === c ? at[i + j] : -1;
+        if (k >= 0) { out[k] = true; break; }
+      }
+      restart();
+    }
+    return out;
+  }
+  // { cells: cells crossed in order, anchors: {index into cells: 2 strong, 1 weak}, loops }
+  // A circled cell appears twice in a row, both of them strong anchors.
   function trace(points) {
     var path = resample(points, R * 0.2), cells = [], at = [], anchors = {};
     path.forEach(function (p, i) {
@@ -99,10 +123,17 @@
       i = j;
     }
     if (cells.length) { anchors[0] = 2; anchors[cells.length - 1] = 2; }
-    return { cells: cells, anchors: anchors };
+    var round = circled(path, cells, at), twice = [], marks = {}, loops = 0;
+    cells.forEach(function (c, k) {
+      if (anchors[k]) marks[twice.length] = anchors[k];
+      twice.push(c);
+      if (!round[k]) return;
+      marks[twice.length - 1] = 2; marks[twice.length] = 2; twice.push(c); loops++;
+    });
+    return { cells: twice, anchors: marks, loops: loops };
   }
   // can these letters be read along the cells, using the first, the last and every anchor of this
-  // strength? Each letter needs its own visit: a swipe never doubles a letter by itself.
+  // strength? Each letter needs its own visit: a swipe never doubles a letter unless it is circled.
   function fits(word, letters, t, strength) {
     var size = word.length;
     var cells = t.cells, last = cells.length - 1;

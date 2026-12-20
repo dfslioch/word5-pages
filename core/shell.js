@@ -12,6 +12,18 @@
     return e;
   }
 
+  // Small symbols for buttons, drawn rather than typed: some browsers (the Tesla's) lack the characters.
+  var ICONS = {
+    rotate: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 2.5v5h-5"/>',
+    erase: '<path d="M8.5 5H21v14H8.5L2.5 12z"/><path d="M11.5 9l6 6M17.5 9l-6 6"/>',
+    more: '<path d="M8 5l10 7-10 7z" fill="currentColor"/>'
+  };
+  function icon(name) {
+    var s = el('span', { 'class': 'w5-sym', 'aria-hidden': 'true' });
+    s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + ICONS[name] + '</svg>';
+    return s;
+  }
+
   // A modal panel; returns { open(), body } so callers can fill the body each time.
   function panel(title) {
     var body = el('div'), close = el('button', { 'class': 'w5-close', type: 'button', text: 'close' });
@@ -86,7 +98,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-20 · 032a6288e5';
+  var VERSION = '2026-12-20 · 2500a7f56c';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -245,5 +257,5 @@
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
 
-  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el };
+  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el, icon: icon };
 })();

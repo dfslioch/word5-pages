@@ -36,6 +36,19 @@
     return { first: start, today: today, firstOpen: firstOpen, latestOpen: latestOpen };
   }
 
+  // For a result pop-up: a button that goes to the oldest puzzle not yet finished, if there is one.
+  // o = { start, today, current, progress: stats.progress, onOpen(date) }
+  function offerNext(body, o) {
+    var done = o.progress || {};
+    var date = shortcuts(o.start, o.today, function (d) { return d === o.current || !!(done[d] && (done[d].done || done[d].over)); }).firstOpen;
+    if (!date) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'w5-btn w5-next';
+    b.textContent = 'play from archive (#' + number(o.start, date) + ')';
+    b.onclick = function () { o.onOpen(date); };
+    body.appendChild(b);
+  }
+
   // o = { start, today, current, status(date) -> { text, done }, onOpen(date) }
   function render(body, o) {
     function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -72,5 +85,5 @@
     show(open < first ? first : open > last ? last : open);
   }
 
-  return { shiftMonth: shiftMonth, monthName: monthName, number: number, monthDates: monthDates, shortcuts: shortcuts, render: render };
+  return { shiftMonth: shiftMonth, monthName: monthName, number: number, monthDates: monthDates, shortcuts: shortcuts, offerNext: offerNext, render: render };
 });

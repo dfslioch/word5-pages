@@ -98,7 +98,7 @@
 
   // ---------- rendering ----------
   function render() {
-    app.textContent = ''; typed = ''; clearInterval(ticker);
+    app.textContent = ''; typed = ''; clearInterval(ticker); settle();
     var today = W5Clock.today();
     if (todayMode && date < today) {
       var b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
@@ -154,13 +154,13 @@
   }
   function drawStatus() {
     actionEl.textContent = ''; listEl.textContent = '';
-    button('rotate \u21bb', function () { prog.turn = ((prog.turn || 0) + 1) % 6; if (prog.startedDate) save(); drawComb(); });
+    button('rotate ', function () { prog.turn = ((prog.turn || 0) + 1) % 6; if (prog.startedDate) save(); drawComb(); }).appendChild(W5Shell.icon('rotate'));
     var n = prog.found.length, total = possible.length, pts = W5Hive.score(n, par);
     statsEl.textContent = [n + (n === 1 ? ' word' : ' words'), 'par ' + par, 'target ' + total, pts + (pts === 1 ? ' pt' : ' pts')]
       .concat(prog.done || n === total ? [] : ['next ' + W5Hive.nextAt(n, par)]).join(' \u00b7 ');
     if (prog.done) button('result', showResult);
     else {
-      button('delete \u232b', function () { typed = typed.slice(0, -1); note(typed); });
+      button('delete ', function () { settle(); typed = typed.slice(0, -1); note(typed); }).appendChild(W5Shell.icon('erase'));
       var f = button('finish', function () { if (window.confirm('Finish now and bank ' + pts + ' point' + (pts === 1 ? '' : 's') + '? You cannot add more words afterwards.')) finish(); });
       f.disabled = !n;
     }
@@ -172,7 +172,7 @@
     if (!prog.found.length) return;
     var latest = prog.found.slice(-LATEST).reverse();
     var b = el('button', { type: 'button', 'class': 'gr-latest', 'aria-label': 'show all ' + prog.found.length + ' words found' }, [
-      el('span', { text: latest.join('  ') }), el('strong', { text: 'all ' + prog.found.length + ' \u25b8' })]);
+      el('span', { text: latest.join('  ') }), el('strong', { text: 'all ' + prog.found.length + ' ' }, [W5Shell.icon('more')])]);
     b.onclick = function () {
       wordsPanel = wordsPanel || W5Shell.panel('words found');
       var all = el('div', { 'class': 'gr-all' });
@@ -191,6 +191,14 @@
   }
   function button(label, fn) { var b = el('button', { type: 'button', 'class': 'w5-btn', text: label }); b.onclick = fn; actionEl.appendChild(b); return b; }
   function note(t) { if (wordEl) wordEl.textContent = t; }
+  // Letters left by a swipe that stopped short change colour and go after a second, unless the
+  // player starts to carry on (David). Tapped letters never time out.
+  var HOLD = 1000, holdTimer, held = false;
+  function hold() {
+    settle(); held = true; wordEl.classList.add('pending');
+    holdTimer = setTimeout(function () { settle(); typed = ''; note(''); }, HOLD);
+  }
+  function settle() { clearTimeout(holdTimer); held = false; if (wordEl) wordEl.classList.remove('pending'); }
 
   // ---------- input ----------
   // A short press is a tapped letter (the fifth enters the word). Anything longer is a swipe.
@@ -203,19 +211,22 @@
     Array.prototype.forEach.call(combEl.querySelectorAll('.hv-cell'), function (g, i) { g.classList.toggle('on', cells.indexOf(i) >= 0); });
   }
   function listen() {
-    var points = null, far = 0;
+    var points = null, far = 0, looped = false, wasHeld = false;
     combEl.onpointerdown = function (e) {
       var p = where(e), c = W5Hive.cellAt(p.x, p.y, W5Hive.R);
       if (c < 0 || e.button || prog.done) return;
       e.preventDefault(); combEl.setPointerCapture(e.pointerId);
-      points = [p]; far = 0; light([c]);
+      points = [p]; far = 0; looped = false; light([c]);
+      wasHeld = held; settle();
     };
     combEl.onpointermove = function (e) {
       if (!points) return;
       var p = where(e);
       points.push(p);
       far = Math.max(far, Math.hypot(p.x - points[0].x, p.y - points[0].y));
-      if (far < W5Hive.R * 0.8) return;
+      // a short movement is a tap, unless it went round in a circle
+      if (!looped && W5Hive.trace(points).loops) looped = true;
+      if (far < W5Hive.R * 0.8 && !looped) return;
       trailEl.setAttribute('points', points.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '));
       var t = W5Hive.trace(points);
       light(t.cells); infoEl.textContent = '';
@@ -225,17 +236,17 @@
       if (!points) return;
       var p = where(e), path = points.concat(p); points = null;
       light([]); trailEl.setAttribute('points', '');
-      if (far < W5Hive.R * 0.8) {
+      if (far < W5Hive.R * 0.8 && !looped) {
         var c = W5Hive.cellAt(path[0].x, path[0].y, W5Hive.R);
         return type(view()[c]);
       }
       swiped(path);
     };
-    combEl.onpointercancel = function () { points = null; light([]); trailEl.setAttribute('points', ''); note(typed); };
+    combEl.onpointercancel = function () { points = null; light([]); trailEl.setAttribute('points', ''); note(typed); if (wasHeld) hold(); };
   }
   function type(letter) {
     if (prog.done) return;
-    infoEl.textContent = '';
+    settle(); infoEl.textContent = '';
     typed += letter; note(typed);
     if (typed.length === W5Hive.LENGTH) { var w = typed; typed = ''; submit(w); }
   }
@@ -243,7 +254,7 @@
   document.addEventListener('keydown', function (e) {
     if (!prog || prog.done || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.w5-panel.open')) return;
     var k = e.key.toLowerCase();
-    if (k === 'backspace') { typed = typed.slice(0, -1); note(typed); }
+    if (k === 'backspace') { settle(); typed = typed.slice(0, -1); note(typed); }
     else if (k.length === 1 && base.indexOf(k) >= 0) type(k);
   });
   // What a swipe meant. It carries on from any letters already entered, unless it spells five by
@@ -255,8 +266,8 @@
     infoEl.textContent = '';
     if (!got.words.length) {
       var all = typed + got.literal;
-      if (all.length > W5Hive.LENGTH) return note(typed + ' \u00b7 too many letters');
-      if (all.length < W5Hive.LENGTH) { typed = all; return note(typed); }
+      if (all.length > W5Hive.LENGTH) { typed = ''; return note(all + ' \u00b7 too many letters'); }
+      if (all.length < W5Hive.LENGTH) { typed = all; note(typed); if (typed) hold(); return; }
       typed = '';
       return submit(all);
     }
@@ -317,7 +328,7 @@
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
-    b.appendChild(btn);
+    b.appendChild(btn); W5Archive.offerNext(b, { start: meta.start, today: W5Clock.today(), current: date, progress: stats.progress, onOpen: function (d) { leave(ROOT + GAME + '/?d=' + d, d); } });
     b.appendChild(el('pre', { text: shareText() }));
     var missed = possible.filter(function (w) { return prog.found.indexOf(w) < 0; });
     if (missed.length) {
@@ -363,7 +374,7 @@
   }
   function helpBody(body) {
     ['Find as many five-letter words as you can from the seven letters. Every word must use the centre letter. Letters may be used more than once.',
-     'Swipe or tap. To swipe, start on the first letter and slide to each of the others in turn: where you start, turn, pause and lift is what counts. Fewer than five letters stay on screen: carry on with another swipe or by tapping. For a double letter, lift, then start again on that letter. If a swipe could mean more than one word, you are asked which.',
+     'Swipe or tap. To swipe, start on the first letter and slide to each of the others in turn: where you start, turn, pause and lift is what counts. Draw a small circle on a letter to use it twice. A swipe of fewer than five letters changes colour and is cleared after a second unless you start to carry on, with another swipe or a tap. If a swipe could mean more than one word, you are asked which.',
      'To tap, press the letters one at a time; the fifth enters the word. A wrong word costs nothing. \u201crotate\u201d turns the outer letters.',
      'Any word in the word5 dictionary counts, plurals included. Excluded words do not. No hive holds an S.',
      'Par is the number of everyday words the letters can make, and target is the number of all words. Score: 1 point for every 10% of par, so unusual words can take you past 10 points. ' + W5Hive.WIN + ' points or more counts as a win.',
