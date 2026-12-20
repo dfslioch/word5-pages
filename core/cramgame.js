@@ -113,7 +113,7 @@
     W5Stats.save(GAME, stats);
   }
   function timeUp() {
-    stop(); prog.over = true; prog.score = correct(); prog.inTime = prog.score; record(false);
+    stop(); prog.over = true; prog.score = correct(); prog.inTime = prog.score; prog.atTime = prog.at.slice(); record(false);
     draw(); askToGoOn();
   }
   function askToGoOn() {
@@ -394,8 +394,23 @@
     return prog.over ? [prog.inTime + ' of ' + words.length + ' words in ' + clockText(W5Cram.limit(words.length)) + ' (par ' + par + ')']
       : [words.length + ' words in ' + clockText(seconds()) + ' (par ' + par + ')' + (prog.given.length ? ' \u00b7 hints ' + prog.given.length : '')];
   }
+  // The board with no letters: a word in its place, a hinted square, a square not solved, no square.
+  // A game that ran out of time shows how it stood when the time ran out.
+  function picture() {
+    var at = prog.atTime || prog.at, mark = {};
+    spaces.forEach(function (s) { W5Cram.cells(s).forEach(function (c) { mark[c] = '\u2b1b'; }); });
+    at.forEach(function (s, w) { if (s >= 0 && solution[s] === words[w]) W5Cram.cells(spaces[s]).forEach(function (c) { mark[c] = '\ud83d\udfe9'; }); });
+    prog.given.forEach(function (c) { mark[c] = '\ud83d\udfe7'; });
+    var rows = [];
+    for (var r = 0; r < W5Cram.N; r++) {
+      var line = '';
+      for (var k = 0; k < W5Cram.N; k++) line += mark[r * W5Cram.N + k] || '\u2b1c';
+      rows.push(line);
+    }
+    return rows;
+  }
   function shareText() {
-    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's')].concat(lines())
+    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's')].concat(lines()).concat(picture())
       .concat('https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date).join('\n');
   }
   function showResult() {
