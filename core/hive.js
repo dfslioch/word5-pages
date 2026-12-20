@@ -5,7 +5,7 @@
   else root.W5Hive = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var LENGTH = 5, HOURS = 3, PAR_PERCENT = 30;
+  var LENGTH = 5, HOURS = 3, WIN = 5;
 
   // Hexagons with a point at the top, radius R (centre to point). Cell 0 is the centre; 1 to 6 go
   // round it clockwise from the right. The whole comb is WIDTH x HEIGHT units.
@@ -24,10 +24,9 @@
     return out.sort();
   }
   function valid(letters, words) { return spellable(letters, words).filter(function (w) { return w.indexOf(letters[0]) >= 0; }); }
-  // score out of 10: the share of all the words found
-  function score(found, total) { return Math.floor(10 * found / total); }
-  function par(total) { return Math.ceil(total * PAR_PERCENT / 100); }
-  function nextAt(found, total) { return Math.ceil((score(found, total) + 1) * total / 10); }
+  // par is the number of everyday words: 1 point for every 10% of it, with no upper limit
+  function score(found, par) { return Math.floor(10 * found / par); }
+  function nextAt(found, par) { return Math.ceil((score(found, par) + 1) * par / 10); }
 
   // ---------- swiping ----------
   // A finger crossing the comb passes over letters it does not mean. What it does mean: where it
@@ -135,6 +134,6 @@
     return { literal: literal, words: words };
   }
 
-  return { LENGTH: LENGTH, HOURS: HOURS, PAR_PERCENT: PAR_PERCENT, R: R, WIDTH: WIDTH, HEIGHT: HEIGHT, CENTRES: CENTRES,
-    spellable: spellable, valid: valid, score: score, par: par, nextAt: nextAt, cellAt: cellAt, trace: trace, read: read };
+  return { LENGTH: LENGTH, HOURS: HOURS, WIN: WIN, R: R, WIDTH: WIDTH, HEIGHT: HEIGHT, CENTRES: CENTRES,
+    spellable: spellable, valid: valid, score: score, nextAt: nextAt, cellAt: cellAt, trace: trace, read: read };
 });

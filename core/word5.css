@@ -84,6 +84,7 @@ footer a { color: var(--palette-teal); }
 .home .w5-card { background: var(--surface); border-color: #e2e6e6; border-radius: 12px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .home .w5-card:hover, .home .w5-card:focus-visible { border-color: var(--accent-orange); box-shadow: 0 4px 16px rgba(228,112,29,.18); transform: translateY(-2px); }
 .home .w5-card h2 { font-size: 1.15rem; text-transform: none; margin: var(--space-2) 0 var(--space-1); }
+.w5-tag.alpha { background: var(--accent-sky); }
 .home .w5-card h2 .w5-tag { margin: 0; vertical-align: middle; font-weight: 700; }
 .w5-icon { display: block; background: #e7f1f1; border-radius: 8px; padding: 6px; }
 .home footer a { color: var(--text-muted); text-decoration: none; }

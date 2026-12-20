@@ -5,7 +5,7 @@
   var GAME = 'hive5', SVG = 'http://www.w3.org/2000/svg';
   var ROOT = W5Shell.root, PZ = ROOT + 'puzzles/' + GAME + '/';
   var app = document.getElementById('app'), el = W5Shell.el;
-  var meta, date, puzzle, listVersion, allowed, everyday = null, base, list, possible, stats, prog, ticker;
+  var meta, date, puzzle, listVersion, allowed, everyday = null, base, list, possible, par, stats, prog, ticker;
   var combEl, trailEl, wordEl, statsEl, infoEl, listEl, clockEl, actionEl, typed = '';
   var todayMode = !new URLSearchParams(location.search).get('d');
 
@@ -30,9 +30,12 @@
       base = W5Marks.rot13(puzzle.l);
       list = W5Hive.spellable(base, Array.from(set));
       possible = list.filter(function (w) { return w.indexOf(base[0]) >= 0; });
+      par = puzzle.p;
       // the answer list tells which finds are obscure; the game works without it
       W5Shell.loadCheckLists(listVersion).then(function (l) { everyday = l.answers; }, function () {});
       prog = W5Stats.getProgress(stats, date) || { startedDate: null, found: [], ends: null, done: false, score: 0, turn: 0 };
+      // a game begun under the first scoring is scored afresh
+      if (!prog.done) prog.score = W5Hive.score(prog.found.length, par);
       render(); watchRollover(); prefetchNextMonth(today);
     });
   }).catch(function () { say('could not load the puzzle. check your connection and try again.'); });
@@ -71,10 +74,9 @@
     });
     if (changed) W5Stats.save(GAME, s);
   }
-  // a win is reaching par, which is the same as scoring 3
   function record(s, d, p) {
     s = W5Stats.withProgress(s, d, p);
-    return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: p.score >= W5Hive.PAR_PERCENT / 10, score: p.score });
+    return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: p.score >= W5Hive.WIN, score: p.score });
   }
   function save() { stats = W5Stats.withProgress(stats, date, prog); W5Stats.save(GAME, stats); }
   function finish() {
@@ -132,11 +134,12 @@
   function drawComb() {
     var letters = view(), R = W5Hive.R;
     combEl.textContent = '';
+    var size = (R - 0.6) * 0.9; // drawn a little small, to open up the gaps; touch areas are unchanged
     W5Hive.CENTRES.forEach(function (c, i) {
       var points = [];
       for (var k = 0; k < 6; k++) {
         var a = Math.PI / 180 * (60 * k - 90);
-        points.push((c[0] + (R - 0.6) * Math.cos(a)).toFixed(2) + ',' + (c[1] + (R - 0.6) * Math.sin(a)).toFixed(2));
+        points.push((c[0] + size * Math.cos(a)).toFixed(2) + ',' + (c[1] + size * Math.sin(a)).toFixed(2));
       }
       var g = node('g', { 'class': 'hv-cell' + (i ? '' : ' queen'), 'data-i': i, role: 'button', tabindex: 0, 'aria-label': letters[i] + (i ? '' : ', centre letter') });
       g.appendChild(node('polygon', { points: points.join(' ') }));
@@ -152,9 +155,9 @@
   function drawStatus() {
     actionEl.textContent = ''; listEl.textContent = '';
     button('rotate \u21bb', function () { prog.turn = ((prog.turn || 0) + 1) % 6; if (prog.startedDate) save(); drawComb(); });
-    var n = prog.found.length, total = possible.length, pts = W5Hive.score(n, total);
-    statsEl.textContent = [n + (n === 1 ? ' word' : ' words') + ' of ' + total, 'par ' + W5Hive.par(total), pts + '/10']
-      .concat(prog.done || n === total ? [] : ['next ' + W5Hive.nextAt(n, total)]).join(' \u00b7 ');
+    var n = prog.found.length, total = possible.length, pts = W5Hive.score(n, par);
+    statsEl.textContent = [n + (n === 1 ? ' word' : ' words'), 'par ' + par, 'target ' + total, pts + (pts === 1 ? ' pt' : ' pts')]
+      .concat(prog.done || n === total ? [] : ['next ' + W5Hive.nextAt(n, par)]).join(' \u00b7 ');
     if (prog.done) button('result', showResult);
     else {
       button('delete \u232b', function () { typed = typed.slice(0, -1); note(typed); });
@@ -274,7 +277,7 @@
     prog.playedDate = W5Clock.today();
     var first = !prog.ends;
     if (first) prog.ends = W5Clock.now() + W5Hive.HOURS * 3600000;
-    prog.found.push(w); prog.score = W5Hive.score(prog.found.length, possible.length); save();
+    prog.found.push(w); prog.score = W5Hive.score(prog.found.length, par); save();
     if (first) { render(); } else drawStatus();
     note(w + ' \u2713');
     if (everyday && !everyday.has(w)) remark(W5Remarks.pick());
@@ -285,16 +288,17 @@
   var resultPanel;
   function shareText() {
     var n = prog.found.length;
-    return [GAME + ' #' + puzzle.n + '  ' + prog.score + '/10',
-      n + ' of ' + possible.length + ' words \u00b7 par ' + W5Hive.par(possible.length),
-      '\ud83d\udfe9'.repeat(prog.score) + '\u2b1c'.repeat(10 - prog.score),
+    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
+      n + (n === 1 ? ' word' : ' words') + ' \u00b7 par ' + par + ' \u00b7 target ' + possible.length,
+      // ten squares up to par, then orange ones for the points beyond it
+      '\ud83d\udfe9'.repeat(Math.min(10, prog.score)) + '\u2b1c'.repeat(Math.max(0, 10 - prog.score)) + '\ud83d\udfe7'.repeat(Math.max(0, prog.score - 10)),
       'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
   }
   function showResult() {
     resultPanel = resultPanel || W5Shell.panel('result');
     var b = resultPanel.body, now = W5Stats.currentStreak(stats, W5Clock.today());
     b.textContent = '';
-    b.appendChild(el('p', { text: 'you found ' + prog.found.length + ' of a possible ' + possible.length + ' words (par ' + W5Hive.par(possible.length) + ').' }));
+    b.appendChild(el('p', { text: 'you found ' + prog.found.length + ' of a possible ' + possible.length + ' words (par ' + par + ').' }));
     var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
       : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
     b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
@@ -351,7 +355,7 @@
      'Swipe or tap. To swipe, start on the first letter and slide to each of the others in turn: where you start, turn, pause and lift is what counts, so passing over a letter does no harm. For a double letter, pause on it, or leave and come back. If a swipe could mean more than one word, you are asked which.',
      'To tap, press the letters one at a time; the fifth enters the word. A wrong word costs nothing. \u201crotate\u201d turns the outer letters.',
      'Any word in the word5 dictionary counts, plurals included. Excluded words do not. No hive holds an S.',
-     'Your score out of 10 is the share of all the possible words that you find: 1 point for each tenth. Par is ' + W5Hive.PAR_PERCENT + '% of them, which scores 3 and counts as a win.',
+     'Par is the number of everyday words the letters can make, and target is the number of all words. Score: 1 point for every 10% of par, so unusual words can take you past 10 points. ' + W5Hive.WIN + ' points or more counts as a win.',
      'You have ' + W5Hive.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
       .forEach(function (t) { body.appendChild(el('p', { text: t })); });
