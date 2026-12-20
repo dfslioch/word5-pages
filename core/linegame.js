@@ -141,7 +141,7 @@
     statsEl.textContent = prog.done ? 'all ' + W5Line.ROUNDS + ' found \u00b7 score ' + prog.score : 'word ' + (n + 1) + ' of ' + W5Line.ROUNDS + (prog.hints ? ' \u00b7 hints ' + prog.hints : '');
     actionEl.textContent = '';
     if (prog.done) button('result', showResult);
-    else button('hint +' + W5Line.HINT_SECONDS + ' s', hint).disabled = !prog.startedDate; // the first word is free and untimed
+    else button('hint +' + W5Line.HINT_SECONDS + ' s', hint);
     drawTimes();
   }
   function button(label, fn) { var b = el('button', { type: 'button', 'class': 'w5-btn', text: label }); b.onclick = fn; actionEl.appendChild(b); return b; }
@@ -153,7 +153,8 @@
   }
   // Flashes the word's tiles all together, so which end it reads from is still to be worked out.
   function hint() {
-    if (!running() || runFrom === null || busy) return;
+    // before the first word the clock is not running, but a hint still costs its seconds
+    if (prog.done || busy || (prog.startedDate && runFrom === null)) return;
     prog.hints++; save(); classOn(current.cells, 'found', 900); drawStatus();
   }
 
@@ -202,7 +203,7 @@
     var word = current.word, step = prog.step, last = prog.times.length === W5Line.ROUNDS - 1;
     collect();
     if (!prog.startedDate) { // the first word is free: the clock starts now
-      prog.startedDate = W5Clock.today(); prog.times.push(0); start();
+      prog.startedDate = W5Clock.today(); prog.times.push(prog.hints * W5Line.HINT_SECONDS); start();
     } else prog.times.push(W5Line.seconds(prog.elapsed) + prog.hints * W5Line.HINT_SECONDS);
     prog.playedDate = W5Clock.today(); prog.words.push(word); prog.elapsed = 0; prog.hints = 0;
     note(word + ' \u2713');
@@ -305,7 +306,7 @@
   function helpBody(body) {
     ['There is exactly one five-letter word on the grid. It lies in a straight line: a row, a column or a corner-to-corner diagonal, reading in either direction. Start on its first letter and swipe at least as far as the third: the rest of the line is filled in for you.',
      'Its tiles vanish, the grid closes up and new letters come in, leaving one new word. Find ' + W5Line.ROUNDS + ' words. The words are everyday words, and everyone gets the same ones.',
-     'The first word is free: the clock starts when you find it. It stops if you leave the app, and the grid is covered until you resume.',
+     'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the grid is covered until you resume.',
      'A wrong line costs nothing but time. A hint flashes the word\u2019s tiles, not which way it reads, and adds ' + W5Line.HINT_SECONDS + ' seconds.',
      'Score: under 1 minute 5 points, under 2 minutes 4, under 3 minutes 3, and so on. ' + W5Line.WIN + ' points or more counts as a win.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']

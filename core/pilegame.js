@@ -29,7 +29,7 @@
       words = W5Marks.rot13(puzzle.w).split(' ');
       prog = W5Stats.getProgress(stats, date) || { startedDate: null, used: [], times: [], hinted: [], elapsed: 0, done: false, score: 0 };
       // a game begun with the old start button, with no word found yet: word 1 is free for it too
-      if (!prog.done && !prog.times.length) { prog.startedDate = null; prog.elapsed = 0; prog.hinted = []; }
+      if (!prog.done && !prog.times.length && prog.startedDate) { prog.startedDate = null; prog.elapsed = 0; prog.hinted = []; }
       render(); watchRollover(); prefetchNextMonth(today);
     });
   }).catch(function () { say('could not load the puzzle. check your connection and try again.'); });
@@ -165,7 +165,7 @@
     if (prog.done) button('result', showResult);
     else {
       button('undo', function () { back(picked.length - 1); }).disabled = !picked.length;
-      button('hint +' + W5Pile.HINT_SECONDS + ' s', hint).disabled = !prog.startedDate;
+      button('hint +' + W5Pile.HINT_SECONDS + ' s', hint);
     }
     drawTimes();
   }
@@ -184,7 +184,8 @@
   }
   // Shows the first tile of the current word. It costs once per word, however often it is pressed.
   function hint() {
-    if (!running() || runFrom === null || busy) return;
+    // before the first word the clock is not running, but a hint still costs its seconds
+    if (prog.done || busy || (prog.startedDate && runFrom === null)) return;
     var k = prog.times.length;
     if (prog.hinted.indexOf(k) < 0) { prog.hinted.push(k); save(); }
     picked = []; drawBoard(); drawStatus();
@@ -201,7 +202,7 @@
     }
     collect();
     if (!prog.startedDate) { // the first word is free: the clock starts now
-      prog.startedDate = W5Clock.today(); prog.times.push(0); start();
+      prog.startedDate = W5Clock.today(); prog.times.push(hintSeconds(k)); start();
     } else prog.times.push(W5Pile.seconds(prog.elapsed) + hintSeconds(k));
     prog.used.push(picked.reduce(function (a, i) { return a | (1 << i); }, 0));
     prog.elapsed = 0; prog.playedDate = W5Clock.today(); picked = [];
@@ -282,7 +283,7 @@
     ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only the brighter tiles can be taken: a darker one is still under another. Taking a tile frees the ones beneath it.',
      'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
      'A wrong word goes back on the pile. \u201cundo\u201d puts back your last tile, and pressing a letter in your word puts back that one and all after it. None of this costs anything but time.',
-     'The first word is free: the clock starts when you find it. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
+     'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
      'Score: 1 minute or less 6 points, 2 minutes or less 5, and so on down to 1 point for 6 minutes. ' + W5Pile.WIN + ' points or more counts as a win.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
       .forEach(function (t) { body.appendChild(el('p', { text: t })); });

@@ -12,7 +12,7 @@
   else root.W5Drop = factory(root.W5Seed);
 })(typeof self !== 'undefined' ? self : this, function (Seed) {
   'use strict';
-  var WIDTH = 8, HEIGHT = 6, LENGTH = 5, HOURS = 3, WIN = 5, PER_POINT = 5;
+  var WIDTH = 8, HEIGHT = 6, LENGTH = 5, HOURS = 3, WIN = 15, PER_POINT = 5;
 
   // ---- G1 letter mix -------------------------------------------------------
   // How often each letter a..z appears, per thousand, in the answer words of list v1.
