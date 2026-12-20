@@ -47,6 +47,12 @@
       "name": "pile5",
       "blurb": "unstack six words against the clock",
       "status": "beta"
+    },
+    {
+      "id": "cram5",
+      "name": "cram5",
+      "blurb": "fit all the words into the grid",
+      "status": "beta"
     }
   ]
 }
