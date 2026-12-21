@@ -29,12 +29,15 @@
   function nextAt(found, par) { return Math.ceil((score(found, par) + 1) * par / 10); }
 
   // ---------- swiping ----------
-  // A finger crossing the comb passes over letters it does not mean. What it does mean: where it
-  // starts and lifts, where it turns, and where it rests. Those cells ("anchors") must all be letters
-  // of the word; other cells crossed may be. points: [{x, y, t}] in comb units, t in milliseconds.
-  var TOUCH = 0.74 * R;
+  // A swipe means the tiles it goes through the middle of, in order (David). Going straight through
+  // a tile counts it; going round it does not. Where the finger turns sharply it clearly meant the
+  // tile, so the spot widens there: a hairpin counts anywhere in the tile, a moderate turn within
+  // 0.65 of the radius. The first and last tiles count wherever the finger touches and lifts, a
+  // pause counts, and a small circle inside a tile asks for its letter twice.
+  // points: [{x, y, t}] in comb units, t in milliseconds.
+  var SPOT = 0.4 * R, TURN_REACH = 0.65 * R, MILD = 55, HAIRPIN = 100, REST_MS = 280;
   function cellAt(x, y, reach) {
-    var best = -1, d = reach || TOUCH;
+    var best = -1, d = reach || SPOT;
     CENTRES.forEach(function (c, i) { var e = Math.hypot(x - c[0], y - c[1]); if (e <= d) { d = e; best = i; } });
     return best;
   }
@@ -52,124 +55,87 @@
     if (Math.hypot(end.x - last.x, end.y - last.y) > 0.01) out.push(end);
     return out;
   }
-  // corners: places where the path turns sharply, with how sharply (degrees)
+  // signed turn (degrees) at path[i], looking four samples either side; 0 if the path barely moves
+  function turnAt(path, i) {
+    var p = path[i], a = path[Math.max(0, i - 4)], b = path[Math.min(path.length - 1, i + 4)];
+    var ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
+    if (Math.hypot(ux, uy) < R * 0.3 || Math.hypot(vx, vy) < R * 0.3) return 0;
+    return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180 / Math.PI;
+  }
+  // sharp turns: [{ i, angle }], the sharpest within each stretch of nine samples
   function corners(path) {
-    var turn = path.map(function (p, i) {
-      var a = path[Math.max(0, i - 4)], b = path[Math.min(path.length - 1, i + 4)];
-      var ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
-      if (Math.hypot(ux, uy) < R * 0.3 || Math.hypot(vx, vy) < R * 0.3) return 0;
-      return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) * 180 / Math.PI;
-    });
-    var out = [];
+    var turn = path.map(function (p, i) { return Math.abs(turnAt(path, i)); }), out = [];
     turn.forEach(function (a, i) {
-      if (a < 55) return;
+      if (a < MILD) return;
       for (var j = Math.max(0, i - 4); j <= Math.min(turn.length - 1, i + 4); j++) if (turn[j] > a || (turn[j] === a && j < i)) return;
       out.push({ i: i, angle: a });
     });
     return out;
   }
-  // Small circles drawn inside one cell, which ask for that letter twice. Returns the visits (indices
-  // into cells) that were circled: most of a full turn, one way round, with some width and height.
-  function circled(path, cells, at) {
-    var out = {}, cell = -1, sum = 0, xs = [], ys = [];
+  var coarse = null; // the path the other events are indexed on, set by trace
+  function nearest(p) { var best = 0, d = Infinity; coarse.forEach(function (q, k) { var e = Math.hypot(q.x - p.x, q.y - p.y) + Math.abs(q.t - p.t) * 1e-6; if (e < d) { d = e; best = k; } }); return best; }
+  // Small circles drawn inside one tile: most of a full turn one way round, with some width and
+  // height. Returns [{ i, cell }].
+  function circles(path) {
+    var out = [], cell = -1, sum = 0, xs = [], ys = [];
     function restart() { sum = 0; xs = []; ys = []; }
-    function wide(a) { return Math.max.apply(null, a) - Math.min.apply(null, a) >= R * 0.25; }
+    function wide(v) { return Math.max.apply(null, v) - Math.min.apply(null, v) >= R * 0.25; }
     for (var i = 1; i < path.length - 1; i++) {
-      var a = path[i - 1], p = path[i], b = path[i + 1], c = cellAt(p.x, p.y, R * 1.05);
+      var p = path[i], c = cellAt(p.x, p.y, R * 1.05);
       if (c !== cell) { cell = c; restart(); }
       if (c < 0) continue;
-      var ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
-      var turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180 / Math.PI;
+      var turn = turnStep(path, i);
       if (Math.abs(turn) > 150) { restart(); continue; } // doubling back is not circling
       sum += turn; xs.push(p.x); ys.push(p.y);
-      if (Math.abs(sum) < 300 || !wide(xs) || !wide(ys)) continue;
-      for (var j = 0; j < path.length; j++) { // the visit to this cell nearest the circle
-        var k = at[i - j] >= 0 && cells[at[i - j]] === c ? at[i - j] : at[i + j] >= 0 && cells[at[i + j]] === c ? at[i + j] : -1;
-        if (k >= 0) { out[k] = true; break; }
-      }
-      restart();
+      if (Math.abs(sum) >= 300 && wide(xs) && wide(ys)) { out.push({ i: i, at: nearest(p), cell: c }); restart(); }
     }
     return out;
   }
-  // { cells: cells crossed in order, anchors: {index into cells: 2 strong, 1 weak}, loops }
-  // A circled cell appears twice in a row, both of them strong anchors.
+  function turnStep(path, i) {
+    var a = path[i - 1], p = path[i], b = path[i + 1];
+    var ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y;
+    return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * 180 / Math.PI;
+  }
+  // { cells: tiles meant, in order (a circled tile twice in a row), loops: how many were circled }
   function trace(points) {
-    var path = resample(points, R * 0.2), cells = [], at = [], anchors = {};
-    path.forEach(function (p, i) {
-      var c = cellAt(p.x, p.y, i === 0 || i === path.length - 1 ? R * 1.1 : TOUCH);
-      if (c >= 0 && c !== cells[cells.length - 1]) cells.push(c);
-      at.push(c >= 0 ? cells.length - 1 : -1);
+    var path = resample(points, R * 0.2), events = [], last = path.length - 1, inside = -1;
+    coarse = path;
+    events.push({ i: 0, cell: cellAt(path[0].x, path[0].y, R * 1.05) });
+    path.forEach(function (p, i) { // going through the middle of a tile
+      var c = cellAt(p.x, p.y, SPOT);
+      if (c >= 0 && c !== inside) events.push({ i: i, cell: c });
+      inside = c;
     });
-    function anchor(i, strength) {
-      var c = cellAt(path[i].x, path[i].y, R * 1.05);
-      if (c < 0) return;
-      for (var k = 0; k < cells.length; k++) { // the visit to that cell nearest this point in the path
-        for (var j = 0; j <= 6; j++) {
-          if (at[i - j] === k && cells[k] === c || at[i + j] === k && cells[k] === c) { anchors[k] = Math.max(anchors[k] || 0, strength); return; }
-        }
-      }
-    }
-    corners(path).forEach(function (t) { anchor(t.i, t.angle > 100 ? 2 : 1); });
-    // resting: the finger stays within a small circle for a while
-    for (var i = 0; i < points.length;) {
+    corners(path).forEach(function (t) { // a sharp turn widens the spot
+      var c = cellAt(path[t.i].x, path[t.i].y, t.angle > HAIRPIN ? R * 1.05 : TURN_REACH);
+      if (c >= 0) events.push({ i: t.i, cell: c });
+    });
+    for (var i = 0; i < points.length;) { // resting: the finger stays within a small circle for a while
       var j = i + 1;
       while (j < points.length && Math.hypot(points[j].x - points[i].x, points[j].y - points[i].y) < R * 0.22) j++;
       var until = j < points.length ? points[j].t : points[points.length - 1].t;
-      if (until - points[i].t >= 280) {
-        var c = cellAt(points[i].x, points[i].y);
-        var here = path.findIndex(function (p) { return p.t >= points[i].t; });
-        if (c >= 0 && here >= 0) anchor(here, 2);
+      if (until - points[i].t >= REST_MS) {
+        var rc = cellAt(points[i].x, points[i].y, R * 0.9), here = path.findIndex(function (p) { return p.t >= points[i].t; });
+        if (rc >= 0 && here >= 0) events.push({ i: here, cell: rc });
       }
       i = j;
     }
-    if (cells.length) { anchors[0] = 2; anchors[cells.length - 1] = 2; }
-    var round = circled(path, cells, at), twice = [], marks = {}, loops = 0;
-    cells.forEach(function (c, k) {
-      if (anchors[k]) marks[twice.length] = anchors[k];
-      twice.push(c);
-      if (!round[k]) return;
-      marks[twice.length - 1] = 2; marks[twice.length] = 2; twice.push(c); loops++;
+    circles(resample(points, R * 0.1)).forEach(function (c) { events.push({ i: c.at, cell: c.cell, twice: true }); });
+    events.push({ i: last + 1, cell: cellAt(path[last].x, path[last].y, R * 1.05) });
+    events.sort(function (a, b) { return a.i - b.i; });
+    var cells = [], loops = 0, doubled = false;
+    events.forEach(function (e) {
+      if (e.cell < 0) return;
+      if (e.cell !== cells[cells.length - 1]) { cells.push(e.cell); doubled = false; }
+      if (e.twice && !doubled) { cells.push(e.cell); doubled = true; loops++; }
     });
-    return { cells: twice, anchors: marks, loops: loops };
+    return { cells: cells, loops: loops };
   }
-  // can these letters be read along the cells, using the first, the last and every anchor of this
-  // strength? Each letter needs its own visit: a swipe never doubles a letter unless it is circled.
-  function fits(word, letters, t, strength) {
-    var size = word.length;
-    var cells = t.cells, last = cells.length - 1;
-    var need = Object.keys(t.anchors).map(Number).filter(function (k) { return t.anchors[k] >= strength; });
-    if (need.length > size || letters[cells[0]] !== word[0] || letters[cells[last]] !== word[size - 1]) return false;
-    var used = [0];
-    return (function go(n, j) {
-      if (n === size) return j === last && need.every(function (k) { return used.indexOf(k) >= 0; });
-      for (var k = j + 1; k <= last; k++) {
-        if (letters[cells[k]] !== word[n]) continue;
-        used.push(k);
-        var ok = go(n + 1, k);
-        used.pop();
-        if (ok) return true;
-      }
-      return false;
-    })(1, 0);
-  }
-  // { literal: the letters at the anchors, words: those from the list that the swipe could complete }
-  // prefix: letters already entered, which this swipe carries on from
-  function read(points, letters, list, prefix) {
-    prefix = prefix || '';
-    var t = trace(points);
-    var literal = Object.keys(t.anchors).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return letters[t.cells[k]]; }).join('');
-    var words = [];
-    if (t.cells.length && prefix.length < LENGTH) {
-      var open = list.filter(function (w) { return w.indexOf(prefix) === 0; });
-      var rest = function (strength) { return function (w) { return fits(w.slice(prefix.length), letters, t, strength); }; };
-      words = open.filter(rest(1));
-      // a slight kink may not have been meant
-      if (!words.length) words = open.filter(rest(2));
-      if (words.indexOf(prefix + literal) >= 0) words = [prefix + literal];
-    }
-    return { literal: literal, words: words };
+  // { literal: the letters of the tiles meant }
+  function read(points, letters) {
+    return { literal: trace(points).cells.map(function (c) { return letters[c]; }).join('') };
   }
 
   return { LENGTH: LENGTH, HOURS: HOURS, WIN: WIN, R: R, WIDTH: WIDTH, HEIGHT: HEIGHT, CENTRES: CENTRES,
-    spellable: spellable, valid: valid, score: score, nextAt: nextAt, cellAt: cellAt, trace: trace, read: read };
+    spellable: spellable, valid: valid, score: score, nextAt: nextAt, cellAt: cellAt, trace: trace, read: read, SPOT: SPOT };
 });
