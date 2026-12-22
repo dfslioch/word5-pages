@@ -13,9 +13,9 @@
   // a space as one number for the puzzle file
   function pack(s) { return s[2] * 100 + s[0] * N + s[1]; }
   function unpack(n) { return [Math.floor(n % 100 / N), n % N, Math.floor(n / 100)]; }
-  // words in place, plus (finished puzzles only) a point for every full 15 seconds under par
+  // words in place, plus (finished puzzles only) a point for beating par, then one more for every full 15 seconds under it
   function score(correct, words, seconds) {
-    return correct + (correct === words && seconds < par(words) ? Math.floor((par(words) - seconds) / POINT_SECONDS) : 0);
+    return correct + (correct === words && seconds < par(words) ? 1 + Math.floor((par(words) - seconds) / POINT_SECONDS) : 0);
   }
   // how many ways the words fill the spaces; stops at 2, which is all a test for "only one" needs
   function solutions(spaces, words) {
