@@ -129,8 +129,63 @@
     go.onclick = function () { c.remove(); boardEl.style.visibility = ''; start(); };
     boardEl.style.visibility = 'hidden'; boxEl.appendChild(c);
   }
+  // The pyramid is drawn as terraces cut into a hillside, so a missing tile reads as ground and not as a
+  // hole. Display only. Each level's ring of tiles encloses a terrace that runs up to the ring's inner
+  // edges. Where a spot of the ring has no tile (blanked, or taken during play) the terrace carries on into
+  // the spot, EXCEPT where that would hide a tile still in the pile on a lower level: there it stops at
+  // that tile's edge.
+  var TERRACE = [['#f0f6b8', '#a3c46f'], ['#dcec9f', '#8db863'], ['#c5df93', '#78a757'], ['#abd085', '#659549'], ['#8fc07c', '#527f3f']];
+  function terraces() {
+    var pile = pileNow(), present = map.tiles.filter(function (t, i) { return pile & (1 << i); }), at = {};
+    present.forEach(function (t) { at[t.layer + ':' + t.x + ':' + t.y] = true; });
+    var cells = [];
+    for (var k = 0; k < 5; k++) {
+      var g = new Array(100).fill(false), n = k + 1, off = 5 - n, x, y, dx, dy;
+      for (y = off + 2; y < off + 2 * n - 2; y++) for (x = off + 2; x < off + 2 * n - 2; x++) g[y * 10 + x] = true; // inside the ring
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        if (r && c && r < n - 1 && c < n - 1) continue; // not a ring spot
+        x = off + 2 * c; y = off + 2 * r;
+        if (at[k + ':' + x + ':' + y]) continue; // a tile stands here
+        for (dy = 0; dy < 2; dy++) for (dx = 0; dx < 2; dx++) g[(y + dy) * 10 + x + dx] = true;
+      }
+      present.forEach(function (t) {
+        if (t.layer <= k) return;
+        for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) g[(t.y + a) * 10 + t.x + b] = false;
+      });
+      cells.push(g);
+    }
+    return cells;
+  }
+  // The edge of a terrace is drawn about as deep as a tile's own edge (LIP), so the two read as the same
+  // height. Where several levels end on the same line each gets its own edge, upper level first. A tile still
+  // in the pile also gets a small plinth of its level's terrace showing just under its lower edge.
+  var LIP = 1, PLINTH = 2.5, SHOW_HILL = false; // off until the look is agreed (David, 2026-12-24)
+  function hill() {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'pl-hill'); svg.setAttribute('aria-hidden', 'true');
+    var cells = terraces(), pile = pileNow();
+    function rect(x, y, w, h, fill) {
+      var e = document.createElementNS(NS, 'rect');
+      e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('width', w); e.setAttribute('height', h); e.setAttribute('fill', fill); svg.appendChild(e);
+    }
+    function lower(k, i) { return cells[k][i] && !(i < 90 && cells[k][i + 10]); } // a bottom edge of level k
+    for (var k = 4; k >= 0; k--) {
+      for (var i = 0; i < 100; i++) {
+        if (!lower(k, i)) continue;
+        var above = 0; for (var j = 0; j < k; j++) if (lower(j, i)) above++;
+        rect((i % 10) * 10 - 0.2, Math.floor(i / 10) * 10 + 10 + above * LIP - 0.2, 10.4, LIP + 0.2, TERRACE[k][1]);
+      }
+      for (i = 0; i < 100; i++) if (cells[k][i]) rect((i % 10) * 10 - 0.2, Math.floor(i / 10) * 10 - 0.2, 10.4, 10.4, TERRACE[k][0]);
+      map.tiles.forEach(function (t, n) {
+        if (t.layer !== k || !(pile & (1 << n))) return;
+        rect(t.x * 10, t.y * 10, 20, 20 + PLINTH, TERRACE[k][0]); rect(t.x * 10, t.y * 10 + 20 + PLINTH, 20, LIP, TERRACE[k][1]);
+      });
+    }
+    return svg;
+  }
   function drawBoard() {
     boardEl.textContent = '';
+    if (SHOW_HILL) boardEl.appendChild(hill());
     var pile = pileNow();
     map.tiles.forEach(function (t, i) {
       if (!(pile & (1 << i))) return;

@@ -98,7 +98,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-22 · 3449ac41c0';
+  var VERSION = '2026-12-24 · c3dc93c556';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -124,6 +124,8 @@
     // reload only when the player asked (the very first install also changes the controller)
     sw.addEventListener('controllerchange', function () { if (asked) { asked = false; location.reload(); } else if (bar) location.reload(); });
     sw.register(ROOT + 'sw.js', { scope: ROOT }).then(function (reg) {
+      // the monthly top-up adds puzzle months without a new deploy: ask the worker to store any it lacks
+      sw.ready.then(function (r) { if (r.active) r.active.postMessage({ type: 'precache' }); });
       // "installed" with an existing controller means an update, not a first install
       function track(w) {
         if (!w) return;

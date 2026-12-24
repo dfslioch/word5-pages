@@ -20,15 +20,20 @@
   function isRevealed(dateISO, nowMs) { return dayNumber(dateISO) * 86400000 <= (nowMs == null ? now() : nowMs); }
   function msUntilNextDay(nowMs) { var t = nowMs == null ? now() : nowMs; return (Math.floor(t / 86400000) + 1) * 86400000 - t; }
 
-  // Learn the offset from the server's Date header (one small request).
+  // Learn the offset from the server's Date header (one small request). Games wait for this before they
+  // start, so it must never hold them up: after SYNC_WAIT_MS they carry on with the device clock (a wifi
+  // dead zone can leave a request hanging for a minute), and a late answer still corrects the offset.
+  var SYNC_WAIT_MS = 1500;
   function sync(url) {
     var sent = Date.now();
-    return fetch(url || './', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var asked = fetch(url || './', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
       var d = r.headers.get('Date'); if (!d) return offsetMs;
       var server = Date.parse(d), mid = (sent + Date.now()) / 2;
       if (!isNaN(server)) offsetMs = server - mid; // header has 1 s resolution: good enough for a day boundary
       return offsetMs;
     }).catch(function () { return offsetMs; }); // offline: trust the device clock
+    var patience = new Promise(function (resolve) { setTimeout(function () { resolve(offsetMs); }, SYNC_WAIT_MS); });
+    return Promise.race([asked, patience]);
   }
   return { utcDate: utcDate, dayNumber: dayNumber, addDays: addDays, now: now, today: today,
            isRevealed: isRevealed, msUntilNextDay: msUntilNextDay, sync: sync,
