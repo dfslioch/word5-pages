@@ -85,7 +85,7 @@
         });
         out.appendChild(el('p', { text: 'backup made ' + backup.made.slice(0, 10) + '.' })); out.appendChild(t);
         out.appendChild(el('p', { text: 'merge keeps the history on this device and adds the backup to it. where both have the same puzzle, the one that counted for the streak is kept, then the better score. replace throws away this device\u2019s history for the games listed and uses the backup instead.' }));
-        var mg = el('button', { type: 'button', 'class': 'w5-btn', text: 'merge with backup' }), go = el('button', { type: 'button', 'class': 'w5-btn', text: 'replace with backup' });
+        var mg = el('button', { type: 'button', 'class': 'w5-btn w5-block', text: 'merge with backup' }), go = el('button', { type: 'button', 'class': 'w5-btn w5-block w5-quiet', text: 'replace with backup' });
         mg.onclick = function () {
           try { W5Backup.merge(localStorage, backup); } catch (e) { return fail(e.message); }
           fail('history merged.');
@@ -94,7 +94,7 @@
           try { W5Backup.restore(localStorage, backup); } catch (e) { return fail(e.message); }
           fail('history restored.');
         };
-        mg.style.marginRight = '.6em'; out.appendChild(mg); out.appendChild(go);
+        out.appendChild(mg); out.appendChild(go);
       };
       reader.readAsText(file);
     };
@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-26 · 4218b1e974';
+  var VERSION = '2026-12-26 · ec2e77fc0b';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
