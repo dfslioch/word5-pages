@@ -127,6 +127,10 @@
     prog.guesses.forEach(function (w, i) { rows.appendChild(line(String(i + 1), rowEl(w), pips(w))); });
     if (!prog.done) rows.appendChild(line(String(n + 1), liveEl()));
     midEl = el('div', { 'class': 'st-mid' }, [rows]);
+    // the hidden word, pinned at the top as five blank tiles; it is shown here once the puzzle is over
+    var hid = el('div', { 'class': 'st-row mn-hid' + (prog.done ? (prog.gaveUp ? ' gave' : ' won') : '') });
+    for (var h = 0; h < 5; h++) hid.appendChild(el('div', { 'class': 'st-tile', text: prog.done ? hidden[h] : '?' }));
+    tapeEl.appendChild(el('div', { 'class': 'st-pin' }, [line('', hid)]));
     tapeEl.appendChild(midEl);
     midEl.scrollTop = midEl.scrollHeight;
 

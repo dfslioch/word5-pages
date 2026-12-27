@@ -284,7 +284,9 @@ body.c5-page { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: au
 .st-actions .st-quiet { background: transparent; color: var(--palette-teal); border: 1px solid var(--palette-teal); }
 
 /* ---------- mind5: markers beside each guess (reuses the step5 tape classes) ---------- */
-.mn .st-mid { border-top: 0; }
+.mn-hid .st-tile { border-color: var(--cyan); background: #eaf3f2; color: var(--palette-teal); }
+.mn-hid.won .st-tile { background: var(--palette-teal); border-color: var(--palette-teal); color: var(--white); }
+.mn-hid.gave .st-tile { background: var(--text-muted); border-color: var(--text-muted); color: var(--white); }
 .mn-rt { display: flex; align-items: center; padding-left: 6px; }
 .mn-pips { display: grid; grid-template-columns: repeat(3, 12px); gap: 3px; }
 .mn-pip { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #b9b9b9; display: flex; align-items: center; justify-content: center; color: var(--white); }
