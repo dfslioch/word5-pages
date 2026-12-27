@@ -89,7 +89,22 @@
     keysEl = el('div', { 'class': 'c5-keys' });
     [metaEl, tapeEl, msgEl, actionEl, keysEl].forEach(function (e) { app.appendChild(e); });
     drawKeys(); draw();
+    if (new URLSearchParams(location.search).get('debug')) debugBox();
     if (!window._st5keys) { window._st5keys = true; document.addEventListener('keydown', onKey); }
+  }
+  // ?debug=1 shows the sizes the browser reports, to work out why a phone's screen may be taller than what it shows.
+  function debugBox() {
+    var pre = el('pre', { 'class': 'st-debug' });
+    document.body.appendChild(pre);
+    function show() {
+      var vv = window.visualViewport, b = document.body.getBoundingClientRect(), k = keysEl.getBoundingClientRect(), probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100dvh;visibility:hidden'; document.body.appendChild(probe);
+      var dvh = probe.getBoundingClientRect().height; probe.style.height = '100svh'; var svh = probe.getBoundingClientRect().height; probe.style.height = '100lvh'; var lvh = probe.getBoundingClientRect().height; probe.remove();
+      pre.textContent = ['innerHeight ' + innerHeight, 'visualViewport ' + (vv ? Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) : 'none'), 'clientHeight ' + document.documentElement.clientHeight,
+        'dvh ' + dvh + ' svh ' + svh + ' lvh ' + lvh, 'outer ' + outerHeight + ' screen ' + screen.height + ' avail ' + screen.availHeight, 'dpr ' + devicePixelRatio,
+        'body ' + Math.round(b.top) + '..' + Math.round(b.bottom), 'keys bottom ' + Math.round(k.bottom), 'standalone ' + matchMedia('(display-mode: standalone)').matches].join('\n');
+    }
+    show(); addEventListener('resize', show); setInterval(show, 1000);
   }
   function banner() {
     var today = W5Clock.today(), b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
