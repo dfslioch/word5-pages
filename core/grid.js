@@ -106,10 +106,13 @@
     return null;
   }
 
-  // 1 point for every 10% of the target reached; not capped.
-  function score(found, target) { return Math.floor(found * 10 / target); }
+  // Words per point for a puzzle, fixed from its par (par / 10, rounded, at least 1) so a point always costs the same
+  // number of words within a puzzle (no uneven steps). Par is then worth about 10 points.
+  function step(par) { return Math.max(1, Math.round(par / 10)); }
+  // One point per step words; not capped.
+  function score(found, par) { return Math.floor(found / step(par)); }
   // Words needed for the next point.
-  function nextAt(found, target) { return Math.ceil((score(found, target) + 1) * target / 10); }
+  function nextAt(found, par) { return (score(found, par) + 1) * step(par); }
 
-  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, swapPairs: swapPairs, score: score, nextAt: nextAt };
+  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ step: step, canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, swapPairs: swapPairs, score: score, nextAt: nextAt };
 });

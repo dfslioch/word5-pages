@@ -75,7 +75,7 @@
   }
   function record(s, d, p) {
     s = W5Stats.withProgress(s, d, p);
-    return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: p.score >= W5Grid.WIN, score: p.score });
+    return W5Stats.recordResult(s, { puzzleDate: d, startedDate: p.abandoned ? 'abandoned' : p.startedDate, won: (p.wordPts !== undefined ? p.wordPts : p.score) >= W5Grid.WIN, score: p.score });
   }
   // Both goals come from the board AS DEALT and never move during play, so a plan5 player does not
   // learn what their swaps did until the end. par = everyday words (10 points); target = all words.
@@ -150,6 +150,15 @@
       boardEl.appendChild(tile);
     }
   }
+  // plan5: one point for each everyday word the swaps add to par (never negative). Worked out once the swaps are
+  // confirmed, kept out of sight until the result, and added to the score; it does not count towards a win.
+  function swapBonus() {
+    var cells = prog.cells, reuse = prog.reuse;
+    W5Shell.loadCheckLists(listVersion).then(function (sets) {
+      var mine = W5Grid.find(cells, W5Grid.trie(Array.from(sets.answers)), reuse).length;
+      prog.swapPts = Math.max(0, mine - par()); prog.score = (prog.wordPts || 0) + prog.swapPts; save();
+    }, function () {});
+  }
   function allWords() { return W5Grid.find(prog.cells, words, prog.reuse); }
   var total = null;
   function drawStatus() {
@@ -160,7 +169,7 @@
     if (!prog.ready) { // plan5 before play: make your swaps
       var left = puzzle.s - prog.swaps;
       infoEl.textContent = 'plan first: ' + puzzle.s + (puzzle.s === 1 ? ' swap' : ' swaps') + ' today, ' + left + ' left. drag or tap two tiles.';
-      button('confirm', function () { prog.ready = true; prog.startedDate = prog.playedDate = W5Clock.today(); total = null; save(); render(); });
+      button('confirm', function () { prog.ready = true; prog.startedDate = prog.playedDate = W5Clock.today(); total = null; save(); render(); swapBonus(); });
       // always drawn, so the buttons never shift; only usable once there is a swap to undo
       button('undo swap', undoSwap).disabled = !prog.swaps;
       return;
@@ -283,7 +292,7 @@
     prog.playedDate = W5Clock.today();
     var first = !prog.ends;
     if (first) prog.ends = W5Clock.now() + W5Grid.HOURS * 3600000;
-    prog.found.push(w); prog.score = W5Grid.score(prog.found.length, par()); save();
+    prog.found.push(w); prog.wordPts = W5Grid.score(prog.found.length, par()); prog.score = prog.wordPts + (prog.swapPts || 0); save();
     if (first) { render(); } else drawStatus();
     note(w + ' \u2713');
     if (everyday && !everyday.has(w)) remark(W5Remarks.pick());
@@ -294,7 +303,7 @@
   var resultPanel, yourPar = null; // plan5: par of the board after your swaps, once worked out
   function shareText() {
     var yours = PLAN && yourPar !== null;
-    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
+    return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's') + (PLAN && prog.swapPts ? ' (swap +' + prog.swapPts + ')' : ''),
       plural(prog.found.length, 'word') + ' \u00b7 par ' + par() + (yours ? ' (' + yourPar + ')' : '') + ' \u00b7 target ' + target() + (yours ? ' (' + total.list.length + ')' : ''),
       'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
   }
@@ -323,7 +332,8 @@
       }, function () {});
     }
     var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
-      : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
+      : prog.startedDate !== date ? 'archive games cannot contribute to a streak.' : '';
+    if (PLAN) b.appendChild(el('p', { text: 'swap +' + (prog.swapPts || 0) + ' (one point for each everyday word your swaps added to par) \u00b7 words ' + (prog.wordPts !== undefined ? prog.wordPts : prog.score) }));
     b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
     share.textContent = shareText();
     b.appendChild(share);
@@ -415,10 +425,10 @@
       'A tile can be used in as many different words as you like. ' + (RULES.reuse
         ? 'One word may also return to a tile, but never twice in a row: one E spells lever, not levee.'
         : 'Within one word each tile can be used only once.'),
-      'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Score: 1 point for every 10% of par, so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points or more counts as a win.',
+      'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Score: each puzzle has a fixed number of words per point, about a tenth of par (the screen shows how many words you need for the next point), so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points from words or more counts as a win.',
       'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
       'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.'];
-    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Your score is measured against the par of the board as dealt, and that par and target are shown while you play. Your swaps give your board its own par and target, which may be higher; they are shown at the end.');
+    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Your score is measured against the par of the board as dealt, and that par and target are shown while you play. Your swaps give your board its own par and target, which may be higher; they are shown at the end. Each everyday word your swaps add to par is worth a bonus point (never negative), added to your score at the end; the bonus does not count towards a win.');
     text.forEach(function (t) { body.appendChild(el('p', { text: t })); });
   }
 })();
