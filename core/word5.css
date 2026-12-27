@@ -281,3 +281,17 @@ body.c5-page[data-game="step5"] { position: fixed; top: 0; right: 0; bottom: 0; 
 .st-actions .w5-btn:disabled { opacity: .4; cursor: default; }
 .st-actions .st-leap.armed { background: var(--accent-orange); color: var(--on-accent); }
 .st-actions .st-quiet { background: transparent; color: var(--palette-teal); border: 1px solid var(--palette-teal); }
+
+/* ---------- mind5: markers beside each guess (reuses the step5 tape classes) ---------- */
+body.c5-page[data-game="mind5"] { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; min-height: 0; overflow: hidden; }
+.mn .st-mid { border-top: 0; }
+.mn-rt { display: flex; align-items: center; padding-left: 6px; }
+.mn-pips { display: grid; grid-template-columns: repeat(3, 12px); gap: 3px; }
+.mn-pip { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #b9b9b9; display: flex; align-items: center; justify-content: center; color: var(--white); }
+.mn-pip svg { width: 8px; height: 8px; }
+.mn-pip.g { background: var(--palette-teal); border-color: var(--palette-teal); }
+.mn-pip.o { background: var(--accent-orange); border-color: var(--accent-orange); color: var(--on-accent); }
+.mn .st-line { grid-template-columns: 1.6rem 1fr 3.4rem; }
+.mn .st-row { width: min(100%, 13rem); }
+.mn .st-tile { cursor: pointer; }
+.key.off { background: var(--surface); color: #b8b8b8; text-decoration: line-through; box-shadow: inset 0 0 0 1px #e4e4e4; }

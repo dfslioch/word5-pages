@@ -65,6 +65,12 @@
       "name": "step5",
       "blurb": "change one letter at a time to reach the target",
       "status": "alpha"
+    },
+    {
+      "id": "mind5",
+      "name": "mind5",
+      "blurb": "read the markers to find the hidden word",
+      "status": "alpha"
     }
   ]
 }
