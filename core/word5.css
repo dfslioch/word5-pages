@@ -247,9 +247,10 @@ footer a { color: var(--palette-teal); }
 
 /* ---------- step5: a word ladder written as a tape ---------- */
 .st .c5-keys { flex: none; }
-/* step5 is pinned to the window edges, not sized with vh/dvh: in the installed app those units stayed at the
-   launch-time height (body 894 in an 838 window) and pushed the keyboard under the gesture bar. */
-body.c5-page[data-game="step5"] { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; min-height: 0; overflow: hidden; }
+/* Every play page is pinned to the window edges, not sized with vh/dvh: in the installed app those units stayed at
+   the launch-time height (body 894 in an 838 window) and pushed the keyboard under the gesture bar. If the window is
+   shorter than the page needs, the page scrolls inside itself. */
+body.c5-page { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .st-tape { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .st-pin { flex: none; }
 .st-mid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; border-top: 1px dashed #c9c9c9; border-bottom: 1px dashed #c9c9c9; margin: 4px 0; padding: 4px 0; }
@@ -283,7 +284,6 @@ body.c5-page[data-game="step5"] { position: fixed; top: 0; right: 0; bottom: 0; 
 .st-actions .st-quiet { background: transparent; color: var(--palette-teal); border: 1px solid var(--palette-teal); }
 
 /* ---------- mind5: markers beside each guess (reuses the step5 tape classes) ---------- */
-body.c5-page[data-game="mind5"] { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; min-height: 0; overflow: hidden; }
 .mn .st-mid { border-top: 0; }
 .mn-rt { display: flex; align-items: center; padding-left: 6px; }
 .mn-pips { display: grid; grid-template-columns: repeat(3, 12px); gap: 3px; }

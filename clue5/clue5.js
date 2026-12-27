@@ -161,7 +161,7 @@
       : prog.startedDate !== date ? 'archive game: archive games cannot contribute to a streak.' : '';
     b.appendChild(el('p', { text: note ? 'score ' + prog.score + ' \u00b7 ' + note : 'score ' + prog.score + ' \u00b7 streak ' + cur2.streak + ' \u00b7 accumulator ' + cur2.accumulator }));
     b.appendChild(el('pre', { text: shareText() }));
-    var btn = el('button', { type: 'button', 'class': 'w5-btn', text: 'copy to share' });
+    var btn = el('button', { type: 'button', 'class': 'w5-btn w5-block', text: 'copy to share' });
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };

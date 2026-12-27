@@ -114,7 +114,7 @@
   function draw() {
     var links = prog.chain.length, c = cue();
     metaEl.textContent = '';
-    metaEl.appendChild(el('span', { text: '#' + puzzle.n + ' \u00b7 par ' + puzzle.p + ' \u00b7 links ' + links + (prog.hints ? ' \u00b7 hints ' + prog.hints : '') }));
+    metaEl.appendChild(el('span', { text: '#' + puzzle.n + ' \u00b7 par ' + puzzle.p + ' \u00b7 steps ' + links + (prog.hints ? ' \u00b7 hints ' + prog.hints : '') }));
     var leapText = leapUsed() ? 'leap used' : armed ? 'leap armed' : 'leap ready';
     metaEl.appendChild(el('span', { 'class': 'st-leapstate' + (leapUsed() ? ' used' : armed ? ' armed' : ''), text: leapText }));
 
@@ -237,7 +237,7 @@
       var line = W5Step.marks(w, prev, target).split('').map(function (m) { return SQ[m]; }).join('') + (prog.leapAt === i ? ' leap' : '');
       prev = w; return line;
     });
-    var head = GAME + ' #' + puzzle.n + '  ' + (prog.gaveUp ? 'gave up' : plural(prog.chain.length, 'link') + ' (par ' + puzzle.p + ')  ' + plural(prog.score, 'point') + (clean() ? '  perfect run' : ''));
+    var head = GAME + ' #' + puzzle.n + '  ' + (prog.gaveUp ? 'gave up' : plural(prog.chain.length, 'step') + ' (par ' + puzzle.p + ')  ' + plural(prog.score, 'point') + (clean() ? '  perfect run' : ''));
     return [head].concat(rows).concat('https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date).join('\n');
   }
   function bestRoute() {
@@ -250,7 +250,7 @@
     resultPanel = resultPanel || W5Shell.panel('result');
     var b = resultPanel.body, now = W5Stats.currentStreak(stats, W5Clock.today());
     b.textContent = '';
-    b.appendChild(el('p', { text: prog.gaveUp ? 'you gave up. par was ' + puzzle.p + ' links.' : plural(prog.chain.length, 'link') + ' \u00b7 par ' + puzzle.p + (prog.chain.length < puzzle.p ? ' \u00b7 you beat par' : '') }));
+    b.appendChild(el('p', { text: prog.gaveUp ? 'you gave up. par was ' + puzzle.p + ' steps.' : plural(prog.chain.length, 'step') + ' \u00b7 par ' + puzzle.p + (prog.chain.length < puzzle.p ? ' \u00b7 you beat par' : '') }));
     var cp = el('p'); prog.chain.forEach(function (w, i) { if (i) cp.appendChild(document.createTextNode(' \u203a ')); cp.appendChild(i === 0 || i === prog.chain.length - 1 ? el('strong', { text: w }) : document.createTextNode(w)); });
     if (prog.leapAt >= 0) cp.appendChild(document.createTextNode(' (leap: ' + prog.chain[prog.leapAt] + ')'));
     b.appendChild(cp);
@@ -258,7 +258,7 @@
     var why = prog.abandoned ? 'you left this puzzle part-way, so it cannot contribute to your streak.'
       : prog.startedDate !== date ? 'archive games cannot contribute to a streak.' : '';
     b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
-    b.appendChild(el('p', { text: 'one everyday route of ' + puzzle.p + ' links: ' + bestRoute() }));
+    b.appendChild(el('p', { text: 'one everyday route of ' + puzzle.p + ' steps: ' + bestRoute() }));
     var btn = el('button', { type: 'button', 'class': 'w5-btn w5-block', text: 'copy to share' });
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
@@ -299,9 +299,9 @@
   function helpBody(body) {
     ['Get from the start word at the top to the target word at the bottom by changing one letter at a time. Every word you make must be a real word. Type the next word into the empty line and press enter.',
      'Once per puzzle you may use the leap: press leap, then type a word that changes two letters at once. Undoing that word gives the leap back.',
-     'Reaching the target is a win, in as few links as you can. Par is the shortest route through everyday words using the leap well. Uncommon words are accepted too, so a clever route can beat par.',
-     'Score: ' + W5Step.BASE + ' points for par, one fewer for each link over it, and one more for each link under it. Finish without using undo for a perfect run, worth +' + W5Step.CLEAN + '. A hint shows the next everyday word and costs ' + W5Step.HINT + ' point. Wrong turns are allowed; only a word that is not a word, or not a legal step, is refused.',
-     'A letter shows green when it is already in the target\u2019s place and orange when it changed on that link. Giving up scores 0 and does not break your streak.',
+     'Reaching the target is a win, in as few steps as you can. Par is the shortest route through everyday words using the leap well. Uncommon words are accepted too, so a clever route can beat par.',
+     'Score: ' + W5Step.BASE + ' points for par, one fewer for each step over it, and one more for each step under it. Finish without using undo for a perfect run, worth +' + W5Step.CLEAN + '. A hint shows the next everyday word and costs ' + W5Step.HINT + ' point. Wrong turns are allowed; only a word that is not a word, or not a legal step, is refused.',
+     'A letter shows green when it is already in the target\u2019s place and orange when it changed on that step. Giving up scores 0 and does not break your streak.',
      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
       .forEach(function (t) { body.appendChild(el('p', { text: t })); });
   }

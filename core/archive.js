@@ -43,7 +43,7 @@
     var date = shortcuts(o.start, o.today, function (d) { return d === o.current || !!(done[d] && (done[d].done || done[d].over)); }).firstOpen;
     if (!date) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'w5-btn ' + (o.block ? 'w5-block' : 'w5-next');
+    b.type = 'button'; b.className = 'w5-btn w5-block';
     b.textContent = 'play from archive (#' + number(o.start, date) + ')';
     b.onclick = function () { o.onOpen(date); };
     body.appendChild(b);

@@ -327,7 +327,7 @@
     b.appendChild(el('p', { text: why ? 'score ' + prog.score + ' \u00b7 ' + why : 'score ' + prog.score + ' \u00b7 streak ' + now.streak + ' \u00b7 accumulator ' + now.accumulator }));
     share.textContent = shareText();
     b.appendChild(share);
-    var btn = el('button', { type: 'button', 'class': 'w5-btn', text: 'copy to share' });
+    var btn = el('button', { type: 'button', 'class': 'w5-btn w5-block', text: 'copy to share' });
     btn.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(shareText()) : Promise.reject()).then(function () { btn.textContent = 'copied'; }, function () { window.prompt('copy this result:', shareText()); });
     };
