@@ -277,4 +277,4 @@ footer a { color: var(--palette-teal); }
 .st-actions .w5-btn:disabled { opacity: .4; cursor: default; }
 .st-actions .st-leap.armed { background: var(--accent-orange); color: var(--on-accent); }
 .st-actions .st-quiet { background: transparent; color: var(--palette-teal); border: 1px solid var(--palette-teal); }
-.st-debug { position: fixed; top: 60px; left: 4px; z-index: 50; margin: 0; padding: 4px 6px; font: 11px/1.3 monospace; background: rgba(255,255,255,.9); color: #000; border: 1px solid #888; pointer-events: none; }
+.st-debug { position: fixed; top: 38%; left: 4px; z-index: 50; margin: 0; padding: 4px 6px; font: 11px/1.3 monospace; background: rgba(255,255,255,.9); color: #000; border: 1px solid #888; pointer-events: none; }

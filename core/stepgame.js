@@ -89,20 +89,26 @@
     keysEl = el('div', { 'class': 'c5-keys' });
     [metaEl, tapeEl, msgEl, actionEl, keysEl].forEach(function (e) { app.appendChild(e); });
     drawKeys(); draw();
-    if (new URLSearchParams(location.search).get('debug')) debugBox();
+    var dq = new URLSearchParams(location.search).get('debug');
+    try { if (dq === '1') localStorage.setItem('word5.debug', '1'); if (dq === '0') localStorage.removeItem('word5.debug'); } catch (e) {}
+    if (debugOn()) debugBox();
+    // five quick taps on the title switch the sizes box on or off (for the installed app, which has no address bar)
+    var taps = 0, h1 = document.querySelector('.w5-header h1');
+    if (h1) h1.onclick = function () { clearTimeout(h1.t); h1.t = setTimeout(function () { taps = 0; }, 1500); if (++taps >= 5) { taps = 0; try { if (debugOn()) localStorage.removeItem('word5.debug'); else localStorage.setItem('word5.debug', '1'); } catch (e) {} location.reload(); } };
     if (!window._st5keys) { window._st5keys = true; document.addEventListener('keydown', onKey); }
   }
   // ?debug=1 shows the sizes the browser reports, to work out why a phone's screen may be taller than what it shows.
+  function debugOn() { try { return localStorage.getItem('word5.debug') === '1'; } catch (e) { return false; } }
   function debugBox() {
     var pre = el('pre', { 'class': 'st-debug' });
     document.body.appendChild(pre);
     function show() {
       var vv = window.visualViewport, b = document.body.getBoundingClientRect(), k = keysEl.getBoundingClientRect(), probe = document.createElement('div');
       probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100dvh;visibility:hidden'; document.body.appendChild(probe);
-      var dvh = probe.getBoundingClientRect().height; probe.style.height = '100svh'; var svh = probe.getBoundingClientRect().height; probe.style.height = '100lvh'; var lvh = probe.getBoundingClientRect().height; probe.remove();
+      var dvh = probe.getBoundingClientRect().height; probe.style.height = '100svh'; var svh = probe.getBoundingClientRect().height; probe.style.height = '100lvh'; var lvh = probe.getBoundingClientRect().height; var inset = document.createElement('div'); inset.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(inset); var cs = getComputedStyle(inset), ins = cs.paddingTop + '/' + cs.paddingRight + '/' + cs.paddingBottom + '/' + cs.paddingLeft; inset.remove(); probe.remove();
       pre.textContent = ['innerHeight ' + innerHeight, 'visualViewport ' + (vv ? Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) : 'none'), 'clientHeight ' + document.documentElement.clientHeight,
         'dvh ' + dvh + ' svh ' + svh + ' lvh ' + lvh, 'outer ' + outerHeight + ' screen ' + screen.height + ' avail ' + screen.availHeight, 'dpr ' + devicePixelRatio,
-        'body ' + Math.round(b.top) + '..' + Math.round(b.bottom), 'keys bottom ' + Math.round(k.bottom), 'standalone ' + matchMedia('(display-mode: standalone)').matches].join('\n');
+        'body ' + Math.round(b.top) + '..' + Math.round(b.bottom), 'keys bottom ' + Math.round(k.bottom), 'standalone ' + matchMedia('(display-mode: standalone)').matches, 'safe-area t/r/b/l ' + ins, 'doc scrollY ' + Math.round(scrollY) + ' scrollH ' + document.documentElement.scrollHeight].join('\n');
     }
     show(); addEventListener('resize', show); setInterval(show, 1000);
   }
