@@ -59,6 +59,12 @@
       "name": "hive5",
       "blurb": "make words from the honeycomb",
       "status": "beta"
+    },
+    {
+      "id": "step5",
+      "name": "step5",
+      "blurb": "change one letter at a time to reach the target",
+      "status": "alpha"
     }
   ]
 }

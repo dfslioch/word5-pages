@@ -243,3 +243,37 @@ footer a { color: var(--palette-teal); }
 
 .w5-qr { display: block; width: min(100%, 17rem); height: auto; margin: var(--space-3) auto; clear: both; }
 .w5-qr-address { text-align: center; font-weight: 700; user-select: all; }
+
+/* ---------- step5: a word ladder written as a tape ---------- */
+.st .c5-keys { flex: none; }
+.st-tape { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.st-pin { flex: none; }
+.st-mid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; border-top: 1px dashed #c9c9c9; border-bottom: 1px dashed #c9c9c9; margin: 4px 0; padding: 4px 0; }
+.st-rows { margin-top: auto; } /* the words build up from the bottom; margin-top:auto (not justify-content) keeps the top reachable when it scrolls */
+.st-line { display: grid; grid-template-columns: 3.2rem 1fr 3.2rem; align-items: center; gap: 4px; margin: 3px 0; }
+.st-gt { font-size: .7rem; color: var(--text-muted); text-align: right; padding-right: 4px; }
+.st-rt { font-size: .7rem; font-weight: 700; color: var(--accent-orange); padding-left: 4px; }
+.st-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: min(100%, 14.5rem); margin: 0 auto; }
+.st-tile { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.45rem; text-transform: uppercase;
+           border: 2px solid var(--palette-grey); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.st-tile.g { background: var(--palette-teal); border-color: var(--palette-teal); color: var(--white); }
+.st-tile.o { background: var(--accent-orange); border-color: var(--accent-orange); color: var(--on-accent); }
+.st-row.leaprow .st-tile { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-orange); }
+.st-pin .st-tile { border-color: var(--cyan); }
+.st-target .st-tile { background: #eaf3f2; }
+.st-target .st-tile.g, .st-target .st-row.reached .st-tile { background: var(--palette-teal); color: var(--white); }
+.st-row.live .st-tile { border-style: dashed; }
+.st-row.live .st-tile.f { border-style: solid; border-color: var(--cyan); }
+.st-row.live.ok .st-tile.f { border-color: var(--palette-teal); border-width: 3px; }
+.st-row.live.need .st-tile.f, .st-row.live.armed .st-tile.f { border-color: var(--accent-orange); border-width: 3px; }
+.st-row.live.bad .st-tile.f { border-color: var(--text-muted); }
+.st-msg { flex: none; min-height: 1.5rem; text-align: center; font-size: .9rem; padding: 0 var(--space-2); }
+.st-msg.warn { color: #a34a00; }
+.st-leapstate { font-weight: 700; color: var(--palette-teal); }
+.st-leapstate.armed { color: var(--accent-orange); }
+.st-leapstate.used { color: var(--text-muted); }
+.st-actions { flex: none; display: flex; gap: var(--space-2); padding: var(--space-1) 0 var(--space-2); }
+.st-actions .w5-btn { flex: 1; white-space: nowrap; padding-left: var(--space-2); padding-right: var(--space-2); }
+.st-actions .w5-btn:disabled { opacity: .4; cursor: default; }
+.st-actions .st-leap.armed { background: var(--accent-orange); color: var(--on-accent); }
+.st-actions .st-quiet { background: transparent; color: var(--palette-teal); border: 1px solid var(--palette-teal); }

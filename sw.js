@@ -2,15 +2,15 @@
 // deploy, so each deploy gets a fresh cache and old caches are deleted.
 // A new worker does NOT take over by itself: it waits until the player taps "update"
 // (core/shell.js), which posts {type:'skipWaiting'}. Same method as Crappy Bird.
-const BUILD = 'ec2e77fc0b';
+const BUILD = '927ad47060';
 const CACHE = 'word5-' + BUILD;
-const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/grid.js', 'core/gridgame.js', 'core/remarks.js', 'core/line.js', 'core/seed.js', 'core/pile.js', 'core/pilegame.js', 'core/cram.js', 'core/cramgame.js', 'icons/share-qr.svg', 'core/hive.js', 'core/hivegame.js', 'hive5/', 'puzzles/hive5/index.json', 'icons/games/hive5.svg', 'cram5/', 'puzzles/cram5/index.json', 'icons/games/cram5.svg', 'pile5/', 'puzzles/pile5/index.json', 'icons/games/pile5.svg', 'core/drop.js', 'core/dropgame.js', 'drop5/', 'puzzles/drop5/index.json', 'icons/games/drop5.svg', 'core/linegame.js', 'line5/', 'puzzles/line5/index.json', 'icons/games/line5.svg', 'grid5/', 'plan5/', 'puzzles/grid5/index.json', 'puzzles/plan5/index.json', 'icons/games/grid5.svg', 'icons/games/plan5.svg', 'core/swap.js', 'core/swapgame.js', 'hash5/', 'mesh5/', 'puzzles/hash5/index.json', 'puzzles/mesh5/index.json', 'icons/games/hash5.svg', 'icons/games/mesh5.svg', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
+const SHELL = ['./', 'core/step.js', 'core/stepgame.js', 'step5/', 'puzzles/step5/index.json', 'icons/games/step5.svg', 'index.html', 'games.json', 'manifest.webmanifest', 'core/clock.js', 'core/stats.js', 'core/marks.js', 'core/grid.js', 'core/gridgame.js', 'core/remarks.js', 'core/line.js', 'core/seed.js', 'core/pile.js', 'core/pilegame.js', 'core/cram.js', 'core/cramgame.js', 'icons/share-qr.svg', 'core/hive.js', 'core/hivegame.js', 'hive5/', 'puzzles/hive5/index.json', 'icons/games/hive5.svg', 'cram5/', 'puzzles/cram5/index.json', 'icons/games/cram5.svg', 'pile5/', 'puzzles/pile5/index.json', 'icons/games/pile5.svg', 'core/drop.js', 'core/dropgame.js', 'drop5/', 'puzzles/drop5/index.json', 'icons/games/drop5.svg', 'core/linegame.js', 'line5/', 'puzzles/line5/index.json', 'icons/games/line5.svg', 'grid5/', 'plan5/', 'puzzles/grid5/index.json', 'puzzles/plan5/index.json', 'icons/games/grid5.svg', 'icons/games/plan5.svg', 'core/swap.js', 'core/swapgame.js', 'hash5/', 'mesh5/', 'puzzles/hash5/index.json', 'puzzles/mesh5/index.json', 'icons/games/hash5.svg', 'icons/games/mesh5.svg', 'core/archive.js', 'core/backup.js', 'core/wordcheck.js', 'core/shell.js', 'clue5/clue5.js', 'puzzles/clue5/index.json',
   'core/word5.css', 'brand/pagewallpaper.jpg', 'brand/logo-small.png', 'icons/games/clue5.svg', 'brand/brand.css', 'clue5/', 'dict/allowed-v1.txt', 'dict/answers-v1.r13.txt', 'dict/excluded-v1.r13.txt', 'dict/NOTICE.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png'];
 
 // Every puzzle month of every game is stored too (they are small), so an installed app can start and
 // carry on with no connection at all. Each game's index.json gives its first and last month. A month that
 // cannot be fetched is skipped, never a reason to fail the install.
-const GAMES = ['clue5', 'hash5', 'mesh5', 'grid5', 'plan5', 'line5', 'drop5', 'pile5', 'cram5', 'hive5'];
+const GAMES = ['clue5', 'hash5', 'mesh5', 'grid5', 'plan5', 'line5', 'drop5', 'pile5', 'cram5', 'hive5', 'step5'];
 function monthsOf(ix) {
   const out = []; let y = +ix.start.slice(0, 4), m = +ix.start.slice(5, 7);
   const ey = +ix.through.slice(0, 4), em = +ix.through.slice(5, 7);

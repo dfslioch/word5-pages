@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-26 · ec2e77fc0b';
+  var VERSION = '2026-12-27 · 927ad47060';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
