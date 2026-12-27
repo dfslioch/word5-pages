@@ -7,7 +7,7 @@
   else root.W5Step = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var LENGTH = 5, BASE = 5, CLEAN = 2, HINT = 1, PAR_MIN = 5, PAR_MAX = 8;
+  var LENGTH = 5, BASE = 5, CLEAN = 2, HINT = 1, PAR_MIN = 5, PAR_MAX = 6;
 
   // Letters that differ between two five-letter words.
   function ham(a, b) { var h = 0; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) h++; return h; }
