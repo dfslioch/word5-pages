@@ -312,3 +312,7 @@ html.w5-contrast .c5-tile[data-m="g"]::before, html.w5-contrast .sw-tile[data-m=
 html.w5-contrast .c5-tile[data-m="y"]::before, html.w5-contrast .sw-tile[data-m="y"]::before, html.w5-contrast .st-tile.o::before { content: "~"; position: absolute; top: 0; left: 3px; font-size: 1.05rem; font-weight: 900; }
 html.w5-contrast .st-tile { position: relative; }
 html.w5-contrast .key[data-m="x"], html.w5-contrast .c5-tile[data-m="x"] { background: #5b5b5b; border-color: #5b5b5b; }
+
+/* first-run card (shell.js INTRO): the goal first, then a few short lines */
+.w5-panel .w5-goal { font-size: 1.15rem; margin-top: 0; }
+.w5-panel .w5-actions { display: flex; align-items: center; gap: var(--space-4); margin-bottom: 0; }

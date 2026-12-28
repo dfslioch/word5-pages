@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · 611355eb35';
+  var VERSION = '2026-12-28 · b0c109973f';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -164,6 +164,54 @@
     return el('div', { 'class': 'w5-setting' }, [el('label', { 'for': 'w5-set-' + name }, [box, document.createTextNode(' ' + label)]), el('p', { 'class': 'w5-note', text: note })]);
   }
 
+  // ---------- first-run card: the goal and the one or two things to do, short enough to read in about five seconds ----------
+  // Shown once per game, before the first play. Keep each card to a goal plus two or three short lines;
+  // the full rules stay in help. (Edit the wording here: one place for all twelve games.)
+  var INTRO = {
+    clue5: { goal: 'find the hidden word in as few guesses as you can (six at most).',
+      how: ['type a five-letter word and press enter.', 'green: right letter, right place. orange: right letter, wrong place.'] },
+    hash5: { goal: 'solve the grid in as few swaps as you can.',
+      how: ['the grid is two words across and two down, with their letters scrambled.', 'swap two tiles by dragging one onto the other, or tap one then the other.', 'green tiles are right and lock in place. orange letters belong in the word, but not there.'] },
+    mesh5: { goal: 'solve the grid in as few swaps as you can.',
+      how: ['the grid is three words across and three down, with their letters scrambled.', 'swap two tiles by dragging one onto the other, or tap one then the other.', 'green tiles are right and lock in place. orange letters belong in the word, but not there.'] },
+    grid5: { goal: 'find as many words as you can.',
+      how: ['swipe through touching tiles, diagonals too, to spell five-letter words. a tile can be used once in a word, but in many words.', 'par, shown at the top, is the number of everyday words on the board. reaching it scores 10 points; 5 points is a win.', 'you have three hours from your first word.'] },
+    plan5: { goal: 'find as many words as you can, after planning your swaps.',
+      how: ['first swap two letters (one swap on odd puzzles, two on even) to make a better board. you won\u2019t see the words, so plan ahead.', 'then swipe through touching tiles, diagonals too, to spell five-letter words. a tile can be reused, but not twice in a row.', 'par comes from the board as dealt. swaps that add everyday words earn bonus points, shown at the end.'] },
+    line5: { goal: 'find ten words as quickly as you can.',
+      how: ['each grid hides exactly one five-letter word in a straight line: across, down or diagonal, forwards or backwards.', 'swipe along it from one end. after three tiles, the rest fills in.', 'the letters refill and the next word is hiding. your clock starts at your first find. a hint costs 30 seconds.'] },
+    drop5: { goal: 'find as many words as you can before none are left.',
+      how: ['swipe through five touching tiles, diagonals too, to spell a word.', 'the letters vanish, tiles above drop down and new letters fall in. you choose the order.', 'every five words is a point; 15 points is a win. you have three hours.'] },
+    pile5: { goal: 'clear the pile by spelling its six words as quickly as you can.',
+      how: ['tap tiles one at a time to spell a word. you can only pick a tile with nothing on top of it.', 'only one word is possible at each stage. the six words go in order.', 'your clock starts when you finish word 1. undo returns the last tile; a hint costs 30 seconds.'] },
+    cram5: { goal: 'fit every word into the crossword shape as quickly as you can.',
+      how: ['read the words, then press start: the board appears.', 'drag a word to a space, or tap it then the space. it turns to fit. at a crossing, rest on it, then swipe.', 'a word that clashes is refused. each word earns a point, with bonus points for beating par (15 seconds a word).'] },
+    hive5: { goal: 'find as many words as you can using the seven letters.',
+      how: ['every word has five letters and uses the centre letter. letters can repeat.', 'tap the letters, or swipe through them. a small circle in a tile uses that letter twice.', 'par is the number of everyday words. every tenth of it is a point; 5 points is a win. you have three hours.'] },
+    mind5: { goal: 'find the hidden word in as few guesses as you can.',
+      how: ['guess any five-letter word. circles show how many letters are right: a tick is right place, a ~ is right letter in the wrong place.', 'they never say which letters, so work it out. there is no limit on guesses; 10 is par.', 'hold a key to grey it out as a reminder for yourself.'] },
+    step5: { goal: 'get from the start word to the target in as few steps as you can.',
+      how: ['change one letter at a time. every step must be a real word.', 'once per puzzle, the leap button lets one step change two letters.', 'a cue shows whether your word is a legal step before you press enter.'] }
+  };
+  // seen already, or has history here (a restored backup, or play on another visit): do not show it
+  function introSeen(game) {
+    try {
+      if (localStorage.getItem('word5.seen.' + game)) return true;
+      var s = JSON.parse(localStorage.getItem('word5.stats.' + game));
+      return !!(s && s.progress && Object.keys(s.progress).length);
+    } catch (e) { return true; }
+  }
+  function showIntro(game, t, onRules) {
+    try { localStorage.setItem('word5.seen.' + game, '1'); } catch (e) {}
+    var p = panel(game), play = el('button', { type: 'button', 'class': 'w5-btn', text: 'play' }), rules = el('button', { type: 'button', 'class': 'w5-link', text: 'full rules' });
+    play.onclick = p.close;
+    rules.onclick = function () { p.close(); onRules(); };
+    p.body.appendChild(el('p', { 'class': 'w5-goal' }, [el('strong', { text: 'goal: ' }), document.createTextNode(t.goal)]));
+    p.body.appendChild(el('ul', {}, t.how.map(function (s) { return el('li', { text: s }); })));
+    p.body.appendChild(el('p', { 'class': 'w5-actions' }, [play, document.createTextNode(' '), rules]));
+    p.open(); play.focus();
+  }
+
   function init(opts) {
     opts = opts || {};
     var game = opts.game || null;
@@ -202,11 +250,13 @@
       });
       (opts.menu || []).forEach(function (m) { item(m.label, m.fn); menu.lastChild.setAttribute('data-menu', m.id); }); // a game's own menu entries
       if (opts.onShare) item('share result', opts.onShare); // the play screen itself has no share button
-      item('help', function () {
+      function openHelp() {
         help.body.textContent = '';
         if (opts.onHelp) opts.onHelp(help.body); else help.body.textContent = opts.help || 'Help for this game is coming soon.';
         help.open();
-      });
+      }
+      item('help', openHelp);
+      if (INTRO[game] && !introSeen(game)) showIntro(game, INTRO[game], openHelp);
       item('high scores', function () {
         var s = W5Stats.load(game), cur = W5Stats.currentStreak(s, W5Clock.today());
         var rows = [['played', W5Stats.totals(s).played], ['won', W5Stats.totals(s).wins], ['current streak', cur.streak], ['best streak', s.bestStreak],
