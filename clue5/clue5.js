@@ -47,7 +47,7 @@
     var check = function () {
       if (date < W5Clock.today()) { // the day has rolled over
         if (prog.done || !prog.guesses.length) { location.reload(); return; } // finished or untouched: load the new puzzle
-        if (!document.querySelector('.c5-banner')) render();                 // in progress: keep it, show the notice
+        if (!document.querySelector('.c5-banner') && !todayDone()) render();                 // in progress: keep it, show the notice
       }
       schedule();
     };
@@ -61,7 +61,7 @@
   function render() {
     app.textContent = '';
     var today = W5Clock.today();
-    if (todayMode && date < today) { // a new puzzle is ready but an earlier one is in progress
+    if (todayMode && date < today && !todayDone()) { // a new puzzle is ready but an earlier one is in progress
       var b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
       var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + 'clue5/?d=' + today, today); };
       b.appendChild(go); app.appendChild(b);
@@ -175,6 +175,8 @@
 
   // ---------- leaving a puzzle ----------
   // A streak needs the puzzle finished without moving to another puzzle, so confirm before leaving one that is under way.
+  // Has today's puzzle been finished? Then there is no "new puzzle" to announce while an earlier one is open.
+  function todayDone() { var t = (W5Stats.load(GAME).progress || {})[W5Clock.today()]; return !!(t && t.done); }
   function leave(url, target) {
     if (target === date) { if (archivePanelClose) archivePanelClose(); return; } // already on that puzzle
     if (prog && prog.startedDate && !prog.done) {

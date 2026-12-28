@@ -43,7 +43,7 @@
     var check = function () {
       if (date < W5Clock.today()) {
         if (prog.done || !prog.used) { location.reload(); return; }
-        if (!document.querySelector('.c5-banner')) render();
+        if (!document.querySelector('.c5-banner') && !todayDone()) render();
       }
       schedule();
     };
@@ -59,7 +59,7 @@
   function render() {
     app.textContent = '';
     var today = W5Clock.today();
-    if (todayMode && date < today) {
+    if (todayMode && date < today && !todayDone()) {
       var b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
       var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + GAME + '/?d=' + today, today); };
       b.appendChild(go); app.appendChild(b);
@@ -166,6 +166,8 @@
 
   // ---------- leaving, archive, help ----------
   var archivePanelClose = null;
+  // Has today's puzzle been finished? Then there is no "new puzzle" to announce while an earlier one is open.
+  function todayDone() { var t = (W5Stats.load(GAME).progress || {})[W5Clock.today()]; return !!(t && t.done); }
   function leave(url, target) {
     if (target === date) { if (archivePanelClose) archivePanelClose(); return; }
     if (prog && prog.startedDate && !prog.done) {

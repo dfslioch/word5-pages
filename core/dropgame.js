@@ -124,6 +124,7 @@
     if (todayMode && date < W5Clock.today()) banner();
   }
   function banner() {
+    if (todayDone()) return;
     var today = W5Clock.today(), b = el('div', { 'class': 'c5-banner', role: 'status' }, [document.createTextNode('A new puzzle is available. ')]);
     var go = el('button', { type: 'button', text: 'play it' }); go.onclick = function () { leave(ROOT + GAME + '/?d=' + today, today); };
     b.appendChild(go); app.insertBefore(b, app.firstChild);
@@ -283,6 +284,8 @@
 
   // ---------- leaving, archive, help ----------
   var archivePanelClose = null;
+  // Has today's puzzle been finished? Then there is no "new puzzle" to announce while an earlier one is open.
+  function todayDone() { var t = (W5Stats.load(GAME).progress || {})[W5Clock.today()]; return !!(t && t.done); }
   function leave(url, target) {
     if (target === date) { if (archivePanelClose) archivePanelClose(); return; }
     if (prog && prog.startedDate && !prog.done) {
