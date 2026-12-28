@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · cf4992a2a4';
+  var VERSION = '2026-12-28 · 4d7dfbb428';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -219,18 +219,36 @@
         var off = 'word check is off while a challenge is under way. finish it first.';
         check.body.textContent = '';
         if (busy()) { check.body.appendChild(el('p', { text: off })); check.open(); return; }
-        var input = el('input', { type: 'text', maxlength: '5', 'aria-label': 'five-letter word', autocomplete: 'off', autocapitalize: 'none' });
+        var input = el('input', { type: 'text', maxlength: '12', 'aria-label': 'five-letter word or pattern', autocomplete: 'off', autocapitalize: 'none' });
         var out = el('p', { 'aria-live': 'polite' });
         input.oninput = function () {
-          var w = input.value.trim().toLowerCase();
+          var w = input.value.trim().toLowerCase(), re = W5WordCheck.pattern(w);
           out.textContent = '';
+          if (re === false) { out.textContent = 'a pattern uses letters, ? for one letter and * for any letters, and fits in five letters.'; return; }
+          if (re) {
+            if (busy()) { out.textContent = off; return; }
+            loadCheckLists().then(function (sets) {
+              if (input.value.trim().toLowerCase() !== w) return;
+              var m = W5WordCheck.matches(re, sets), total = m.answers.length + m.guesses.length, CAP = 400;
+              out.textContent = '';
+              if (!total) { out.textContent = 'no words match ' + w + '.'; return; }
+              out.appendChild(el('strong', { text: total + (total === 1 ? ' word matches ' : ' words match ') + w }));
+              var room = CAP;
+              [['acceptable answers', m.answers], ['guess only', m.guesses]].forEach(function (g) {
+                if (!g[1].length || room <= 0) return;
+                var shown = g[1].slice(0, room); room -= shown.length;
+                out.appendChild(el('p', { text: g[0] + ' (' + g[1].length + '): ' + shown.join(' ') + (shown.length < g[1].length ? ' \u2026' : '') }));
+              });
+            }, function () { out.textContent = 'could not load the dictionary. check your connection.'; });
+            return;
+          }
           if (w.length !== 5) return;
           if (busy()) { out.textContent = off; return; } // one may have been started in another tab
           loadCheckLists().then(function (sets) {
             if (input.value.trim().toLowerCase() === w) out.textContent = w + ' ' + W5WordCheck.TEXT[W5WordCheck.verdict(w, sets)];
           }, function () { out.textContent = 'could not load the dictionary. check your connection.'; });
         };
-        check.body.appendChild(el('p', { text: 'type a five-letter word to see what word5 makes of it.' }));
+        check.body.appendChild(el('p', { text: 'type a five-letter word to see what word5 makes of it. or a pattern: ? is any one letter, * is any letters (c?a*e, *ing, s??ky).' }));
         check.body.appendChild(input); check.body.appendChild(out); check.open(); input.focus();
       });
     }
