@@ -129,10 +129,14 @@
     else clockEl.textContent = prog.done ? 'finished' : W5Grid.HOURS + ' hours from your first word';
   }
   // Rotating is a change of view only: each tile keeps its number, so words and saved progress are unaffected.
-  function side() { return Math.round(Math.sqrt(prog.cells.length)); }
+  // The board is cols wide and rows tall; a quarter turn swaps the two.
+  function shape(turn) {
+    var d = W5Grid.dims(prog.cells.length);
+    return (turn || 0) % 2 ? { cols: d.rows, rows: d.cols } : d;
+  }
   function place(i, turn) {
-    var n = side(), r = Math.floor(i / n), c = i % n, t;
-    while (turn-- > 0) { t = r; r = c; c = n - 1 - t; } // 90 degrees clockwise
+    var d = W5Grid.dims(prog.cells.length), R = d.rows, C = d.cols, r = Math.floor(i / C), c = i % C, t;
+    while (turn-- > 0) { t = r; r = c; c = R - 1 - t; t = R; R = C; C = t; } // 90 degrees clockwise
     return [r, c];
   }
   function rotate() {
@@ -141,7 +145,7 @@
     drawBoard();
   }
   function drawBoard() {
-    boardEl.textContent = ''; boardEl.style.setProperty('--n', side());
+    boardEl.textContent = ''; var sh = shape(prog.turn); boardEl.style.setProperty('--cols', sh.cols); boardEl.style.setProperty('--rows', sh.rows);
     for (var i = 0; i < prog.cells.length; i++) {
       var on = path.indexOf(i) >= 0 || picked === i, at = place(i, prog.turn || 0);
       var tile = el('button', { type: 'button', 'class': 'gr-tile' + (on ? ' on' : ''), 'data-i': String(i), text: prog.cells[i],
@@ -248,7 +252,7 @@
       var i = tileAt(e, true);
       if (i !== null && i !== down) moved = true;
       if (!prog.ready || i === null || path.length >= W5Grid.LENGTH) return;
-      if (W5Grid.canStep(path, i, prog.reuse, side()) && path[path.length - 1] !== i) { path.push(i); note(spell()); mark(); }
+      if (W5Grid.canStep(path, i, prog.reuse, prog.cells.length) && path[path.length - 1] !== i) { path.push(i); note(spell()); mark(); }
     };
     boardEl.onpointerup = function (e) {
       if (down === null) return;
@@ -378,7 +382,7 @@
   }
   function miniBoard(title, layout, dealt) {
     var grid = el('div', { 'class': 'gr-mini' }), turn = prog.turn || 0;
-    grid.style.setProperty('--n', side());
+    grid.style.setProperty('--n', shape(turn).cols);
     // each swapped pair has its own colour; a tile used by both swaps shows both
     var pairs = W5Grid.swapPairs(dealt, layout, puzzle.s) || [];
     for (var i = 0; i < layout.length; i++) {

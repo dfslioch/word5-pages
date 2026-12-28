@@ -1,5 +1,5 @@
 // word5 letter-grid engine, shared by grid5 and plan5 (game screen AND build script).
-// A grid is a string of size*size letters, read row by row (grid5 is 5x5, plan5 4x4). Words are 5-letter paths of
+// A grid is a string of cols*rows letters, read row by row (grid5 is 5 wide x 5 tall, plan5 3 wide x 4 tall). Words are 5-letter paths of
 // touching tiles (8 directions). One tile can serve any number of words. Within a word:
 //   reuse off - each tile once;
 //   reuse on  - a tile may be returned to, but never used twice in a row (one E spells
@@ -12,26 +12,33 @@
   'use strict';
   var LENGTH = 5;
   // What makes each game different: board size, and whether a word may return to a tile.
-  var RULES = { grid5: { size: 5, reuse: false }, plan5: { size: 4, reuse: true } };
+  // range = the number of everyday words a dealt board must hold (its par).
+  var RULES = { grid5: { cols: 5, rows: 5, reuse: false, range: [20, 40] }, plan5: { cols: 3, rows: 4, reuse: true, range: [8, 16] } };
+  // The shape of a board from its letter count (every game has its own count, so it is unambiguous).
+  function dims(len) {
+    for (var g in RULES) if (RULES[g].cols * RULES[g].rows === len) return { cols: RULES[g].cols, rows: RULES[g].rows };
+    var s = Math.round(Math.sqrt(len)); return { cols: s, rows: s };
+  }
 
-  // neighbour lists, built once per board size
+  // neighbour lists, built once per board shape
   var cache = {};
-  function near(size) {
-    if (cache[size]) return cache[size];
-    var all = [];
-    for (var i = 0; i < size * size; i++) {
-      var list = [], r = Math.floor(i / size), c = i % size;
+  function near(len) {
+    if (cache[len]) return cache[len];
+    var d = dims(len), all = [];
+    for (var i = 0; i < len; i++) {
+      var list = [], r = Math.floor(i / d.cols), c = i % d.cols;
       for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++)
-        if ((dr || dc) && r + dr >= 0 && r + dr < size && c + dc >= 0 && c + dc < size) list.push((r + dr) * size + c + dc);
+        if ((dr || dc) && r + dr >= 0 && r + dr < d.rows && c + dc >= 0 && c + dc < d.cols) list.push((r + dr) * d.cols + c + dc);
       all.push(list);
     }
-    return (cache[size] = all);
+    return (cache[len] = all);
   }
 
   // May tile "next" be added to the path (a list of tile numbers)?
-  function canStep(path, next, reuse, size) {
+  // "len" is the number of tiles on the board.
+  function canStep(path, next, reuse, len) {
     if (!path.length) return true;
-    return near(size)[path[path.length - 1]].indexOf(next) >= 0 && (reuse || path.indexOf(next) < 0);
+    return near(len)[path[path.length - 1]].indexOf(next) >= 0 && (reuse || path.indexOf(next) < 0);
   }
 
   function trie(words) {
@@ -47,7 +54,7 @@
   // Every word of the trie that can be traced in the grid, sorted.
   var stamp = 0;
   function find(grid, words, reuse) {
-    var out = [], used = [], around = near(Math.round(Math.sqrt(grid.length)));
+    var out = [], used = [], around = near(grid.length);
     stamp++; // marks words already listed during this search
     function walk(i, node, depth) {
       var n = node[grid[i]];
@@ -114,5 +121,5 @@
   // Words needed for the next point.
   function nextAt(found, par) { return (score(found, par) + 1) * step(par); }
 
-  return { RULES: RULES, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ step: step, canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, swapPairs: swapPairs, score: score, nextAt: nextAt };
+  return { RULES: RULES, dims: dims, LENGTH: LENGTH, HOURS: 3, WIN: 5, /* points that count as a win */ step: step, canStep: canStep, trie: trie, find: find, bestSwaps: bestSwaps, swapPairs: swapPairs, score: score, nextAt: nextAt };
 });
