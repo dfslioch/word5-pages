@@ -57,7 +57,7 @@
   }
 
   // ---------- rendering ----------
-  var rowsEl, keysEl, toastEl;
+  var rowsEl, keysEl, toastEl, actionEl;
   function render() {
     app.textContent = '';
     var today = W5Clock.today();
@@ -70,8 +70,9 @@
     rowsEl = el('div', { 'class': 'c5-board', role: 'grid', 'aria-label': 'guesses' });
     toastEl = el('div', { 'class': 'c5-toast', 'aria-live': 'polite' });
     keysEl = el('div', { 'class': 'c5-keys' });
-    app.appendChild(el('div', { 'class': 'c5-boardbox' }, [rowsEl])); app.appendChild(toastEl); app.appendChild(keysEl);
-    drawBoard(); drawKeys();
+    actionEl = el('div', { 'class': 'st-actions' }); // a "result" button above the keyboard once finished, as in mind5
+    app.appendChild(el('div', { 'class': 'c5-boardbox' }, [rowsEl])); app.appendChild(toastEl); app.appendChild(actionEl); app.appendChild(keysEl);
+    drawBoard(); drawKeys(); drawActions();
     if (!window._c5keys) { window._c5keys = true; document.addEventListener('keydown', onKey); }
   }
 
@@ -95,13 +96,17 @@
     }
   }
 
+  function drawActions() {
+    actionEl.textContent = '';
+    if (!prog.done) return;
+    var rb = el('button', { type: 'button', 'class': 'w5-btn', text: 'result' }); rb.onclick = showResult; actionEl.appendChild(rb);
+  }
+
   var ROWS = ['qwertyuiop', 'asdfghjkl', '*zxcvbnm<'];
   function drawKeys() {
     var best = {}, rank = { x: 1, y: 2, g: 3 };
     prog.guesses.forEach(function (g) { var m = W5Marks.feedback(g, answer); for (var i = 0; i < 5; i++) if (!best[g[i]] || rank[m[i]] > rank[best[g[i]]]) best[g[i]] = m[i]; });
     keysEl.textContent = '';
-    // finished: the keys have no more use, so a button brings the result back (as in the other games)
-    if (prog.done) { var rb = el('button', { type: 'button', 'class': 'w5-btn', text: 'result' }); rb.onclick = showResult; keysEl.appendChild(rb); return; }
     ROWS.forEach(function (r) {
       var row = el('div', { 'class': 'c5-keyrow' });
       r.split('').forEach(function (k) {
@@ -143,7 +148,7 @@
     stats = W5Stats.withProgress(stats, date, prog);
     if (prog.done) stats = W5Stats.recordResult(stats, { puzzleDate: date, startedDate: prog.abandoned ? 'abandoned' : prog.startedDate, won: won, score: prog.score });
     W5Stats.save(GAME, stats);
-    drawBoard(); drawKeys();
+    drawBoard(); drawKeys(); drawActions();
     if (prog.done) setTimeout(showResult, 600);
   }
 
