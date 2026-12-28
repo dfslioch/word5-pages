@@ -178,7 +178,7 @@
   function leave(url, target) {
     if (target === date) { if (archivePanelClose) archivePanelClose(); return; } // already on that puzzle
     if (prog && prog.startedDate && !prog.done) {
-      if (!window.confirm('Leave this puzzle? Your guesses are saved, but it will no longer count towards your streak.')) return;
+      if (!window.confirm('Leave this puzzle? Your guesses are saved' + (W5Clock.today() === date ? ', but it will no longer count towards your streak.' : '.'))) return;
       prog.abandoned = true; stats = W5Stats.withProgress(stats, date, prog); W5Stats.save(GAME, stats);
     }
     location.href = url;

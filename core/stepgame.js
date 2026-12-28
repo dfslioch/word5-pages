@@ -277,7 +277,7 @@
   function leave(url, targetDate) {
     if (targetDate === date) { if (archivePanelClose) archivePanelClose(); return; }
     if (running()) {
-      if (!window.confirm('Leave this puzzle? It is saved, but it will no longer count towards your streak.')) return;
+      if (!window.confirm('Leave this puzzle? It is saved' + (W5Clock.today() === date ? ', but it will no longer count towards your streak.' : '.'))) return;
       prog.abandoned = true; save();
     }
     location.href = url;
