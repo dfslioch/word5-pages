@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · 543c9e3ed8';
+  var VERSION = '2026-12-28 · dfe1e43f92';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -270,9 +270,34 @@
       about.body.innerHTML = '';
       about.body.appendChild(el('p', { text: 'word5 is a suite of daily five-letter word games by slioch//software. New puzzles arrive at 00:00 UTC.' }));
       about.body.appendChild(el('p', {}, [el('a', { href: ROOT + 'dict/NOTICE.txt', text: 'word list notices (ENABLE and SCOWL)' })]));
+      var dp = el('button', { type: 'button', 'class': 'w5-link', text: 'data policy' }); dp.onclick = function () { about.close(); policyOpen(); };
+      about.body.appendChild(el('p', {}, [dp]));
       about.body.appendChild(el('p', { text: 'version ' + (VERSION.charAt(0) === '_' ? 'development' : VERSION) }));
       about.open();
     });
+
+    // What data moves to and from the app (David, 2026-12-28). Every request goes to word5's own site.
+    var policy = panel('data policy');
+    function policyOpen() {
+      var b = policy.body; b.innerHTML = '';
+      b.appendChild(el('h3', { text: 'what word5 sends and receives' }));
+      b.appendChild(el('ol', {}, [
+        el('li', { text: 'daily puzzles: the app checks for and downloads each game\u2019s puzzle files, a month at a time (next month\u2019s a few days ahead), and the word lists used to check your guesses. They come from word5.sliochsoftware.ca and nothing about you or your play is sent with the request.' }),
+        el('li', { text: 'app updates: the app checks the same site for a newer version and downloads it in the background. A new version only takes over when you tap \u201cupdate\u201d.' }),
+        el('li', { text: 'clock check: one small request to the site reads the server\u2019s time, so puzzles change on the right UTC day even if your device clock is wrong.' }),
+        el('li', { text: 'backup and restore: only when you choose it. \u201cbackup\u201d (entry page menu) saves a file of your game history on your own device and \u201crestore\u201d reads one back in. Nothing is uploaded.' })
+      ]));
+      b.appendChild(el('h3', { text: 'what stays on your device' }));
+      b.appendChild(el('ul', {}, [
+        el('li', { text: 'your progress, streaks, scores and settings are kept only in this browser (local storage). They are never sent to word5 or anyone else. Clearing the browser\u2019s site data erases them, so use a backup file to keep them or move them to another device.' }),
+        el('li', { text: '\u201ccopy to share\u201d puts your result text on your clipboard when you tap it. Nothing is sent anywhere.' }),
+        el('li', { text: 'word5 has no accounts, cookies, advertising or analytics, and loads nothing from other sites.' })
+      ]));
+      b.appendChild(el('h3', { text: 'the host' }));
+      b.appendChild(el('p', { text: 'word5 is served by GitHub Pages. Like any web host, it may keep ordinary access logs (such as IP addresses) when files are requested. word5 does not see or use them.' }));
+      policy.open();
+    }
+    item('data policy', policyOpen);
 
     // Offline support + install
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
