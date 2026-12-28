@@ -320,3 +320,6 @@ html.w5-contrast .key[data-m="x"], html.w5-contrast .c5-tile[data-m="x"] { backg
 /* help sections (W5Shell.helpDoc): headings keep their capitals */
 .w5-panel h3.w5-sec { text-transform: none; margin-top: var(--space-4); }
 .w5-panel h3.w5-sec:first-child { margin-top: 0; }
+
+/* clue5: once finished, one "result" button takes the keyboard place */
+.c5-keys > .w5-btn { justify-self: center; min-width: 10rem; }

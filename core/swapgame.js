@@ -86,6 +86,7 @@
     });
     leftEl.textContent = prog.done ? (prog.won ? 'solved with ' + prog.score + ' swap' + (prog.score === 1 ? '' : 's') + ' to spare' : 'out of swaps') : 'swaps left: ' + left();
     actionEl.textContent = '';
+    if (prog.done) { var rb = el('button', { type: 'button', 'class': 'w5-btn', text: 'result' }); rb.onclick = showResult; actionEl.appendChild(rb); } // brings the result back, as in the other games
   }
 
   // ---------- input: drag one tile onto another, or tap one and then the other ----------

@@ -100,6 +100,8 @@
     var best = {}, rank = { x: 1, y: 2, g: 3 };
     prog.guesses.forEach(function (g) { var m = W5Marks.feedback(g, answer); for (var i = 0; i < 5; i++) if (!best[g[i]] || rank[m[i]] > rank[best[g[i]]]) best[g[i]] = m[i]; });
     keysEl.textContent = '';
+    // finished: the keys have no more use, so a button brings the result back (as in the other games)
+    if (prog.done) { var rb = el('button', { type: 'button', 'class': 'w5-btn', text: 'result' }); rb.onclick = showResult; keysEl.appendChild(rb); return; }
     ROWS.forEach(function (r) {
       var row = el('div', { 'class': 'c5-keyrow' });
       r.split('').forEach(function (k) {
