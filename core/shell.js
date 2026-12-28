@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · 4d7dfbb428';
+  var VERSION = '2026-12-28 · ef2d02349d';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -234,7 +234,7 @@
               if (!total) { out.textContent = 'no words match ' + w + '.'; return; }
               out.appendChild(el('strong', { text: total + (total === 1 ? ' word matches ' : ' words match ') + w }));
               var room = CAP;
-              [['acceptable answers', m.answers], ['guess only', m.guesses]].forEach(function (g) {
+              [['common', m.answers], ['uncommon', m.guesses]].forEach(function (g) {
                 if (!g[1].length || room <= 0) return;
                 var shown = g[1].slice(0, room); room -= shown.length;
                 out.appendChild(el('p', { text: g[0] + ' (' + g[1].length + '): ' + shown.join(' ') + (shown.length < g[1].length ? ' \u2026' : '') }));
