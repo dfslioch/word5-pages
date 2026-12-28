@@ -196,7 +196,7 @@
       objective: 'Rearrange the tiles so that all the words read correctly (' + n + ' across and ' + n + ' down), in as few swaps as possible.',
       gameplay: [
         'Drag one tile onto another, or tap one and then the other. Each swap counts.',
-        '\u2713 teal = right place (it locks). ~ orange = correct word but wrong position; a crossing tile may be orange for either of its words. Grey = in neither.'],
+        '\u2713 teal = right place (it locks). ~ orange = correct letter but wrong position; a crossing tile may be orange for either of its words. Grey = in neither.'],
       scoring: [
         'You get ' + W5Swap.EXTRA + ' more swaps than the fewest possible. Your score is the number of swaps left over.',
         'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day and finished; archive puzzles never count.']
