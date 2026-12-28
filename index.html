@@ -32,7 +32,7 @@
   fetch('games.json').then(function (r) { return r.json(); }).then(function (data) {
     var box = document.getElementById('games');
     data.games.forEach(function (g) {
-      var a = document.createElement('a'); a.className = 'w5-card'; a.href = g.id + '/';
+      var a = document.createElement('a'); a.className = 'w5-card'; a.href = g.id + '/'; a.setAttribute('data-status', g.status || ''); a.setAttribute('data-name', g.name);
       var h = document.createElement('h2'); h.textContent = g.name;
       var p = document.createElement('p'); p.textContent = g.blurb;
       var i = document.createElement('img'); i.className = 'w5-icon'; i.src = 'icons/games/' + g.id + '.svg'; i.alt = ''; i.width = i.height = 44;
@@ -43,12 +43,16 @@
       a.appendChild(s);
       box.appendChild(a);
     });
-    sortRecent();
-    W5Clock.sync('games.json').then(showToday);
+    sortTiles();
+    W5Clock.sync('games.json').then(function () { showToday(); sortTiles(); });
   });
 
-  // Most recently used first; games never used stay in games.json order, after them. A game not
-  // opened since this was added is placed by the last day it was played.
+  // Tile order (David, 2026-12-27):
+  //  1. an active streak with today still to play, longest streak first;
+  //  2. an active streak already safe for today, longest first;
+  //  3. games used before but with no active streak, most recently used first;
+  //  4. games never used: production, then beta, then alpha, each alphabetical by name.
+  // "Used" is the recent-use stamp, or failing that the last day a game was played.
   function lastUsed(id) {
     var at = 0;
     try { at = Number(localStorage.getItem('word5.recent.' + id)) || 0; } catch (e) {}
@@ -56,13 +60,22 @@
     var p = W5Stats.load(id).progress || {};
     return Object.keys(p).reduce(function (m, d) { return Math.max(m, Date.parse(p[d].playedDate) || 0); }, 0);
   }
+  var STAGE = { alpha: 2, soon: 3 }; // anything else (no tag) is production, then beta
+  function stage(status) { return status === 'beta' ? 1 : STAGE[status] || 0; }
   var listed = []; // the cards in games.json order
-  function sortRecent() {
-    var box = document.getElementById('games');
+  function sortTiles() {
+    var box = document.getElementById('games'), today = W5Clock.today();
     if (!listed.length) listed = Array.prototype.slice.call(box.children);
-    listed.map(function (a, i) { return { a: a, i: i, at: lastUsed(a.getAttribute('href').slice(0, -1)) }; })
-      .sort(function (x, y) { return y.at - x.at || x.i - y.i; })
-      .forEach(function (c) { box.appendChild(c.a); });
+    listed.map(function (a, i) {
+      var id = a.getAttribute('href').slice(0, -1), t = W5Stats.todayStatus(W5Stats.load(id), today), at = lastUsed(id);
+      var group = t.streak ? (t.safe ? 1 : 0) : at ? 2 : 3;
+      return { a: a, i: i, group: group, streak: t.streak, at: at, stage: stage(a.getAttribute('data-status')), name: a.getAttribute('data-name') };
+    }).sort(function (x, y) {
+      if (x.group !== y.group) return x.group - y.group;
+      if (x.group < 2) return y.streak - x.streak || x.i - y.i;
+      if (x.group === 2) return y.at - x.at || x.i - y.i;
+      return x.stage - y.stage || (x.name < y.name ? -1 : x.name > y.name ? 1 : 0) || x.i - y.i;
+    }).forEach(function (c) { box.appendChild(c.a); });
   }
 
   // Second icon on each tile: today's challenge, and any streak waiting to be kept.
@@ -86,8 +99,8 @@
     });
   }
   // coming back from a game must show its new state
-  window.addEventListener('pageshow', function () { sortRecent(); showToday(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) showToday(); });
+  window.addEventListener('pageshow', function () { sortTiles(); showToday(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { showToday(); sortTiles(); } });
 </script>
 </body>
 </html>
