@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · dfe1e43f92';
+  var VERSION = '2026-12-28 · bcecc7ec8a';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -269,9 +269,8 @@
     item('about', function () {
       about.body.innerHTML = '';
       about.body.appendChild(el('p', { text: 'word5 is a suite of daily five-letter word games by slioch//software. New puzzles arrive at 00:00 UTC.' }));
-      about.body.appendChild(el('p', {}, [el('a', { href: ROOT + 'dict/NOTICE.txt', text: 'word list notices (ENABLE and SCOWL)' })]));
       var dp = el('button', { type: 'button', 'class': 'w5-link', text: 'data policy' }); dp.onclick = function () { about.close(); policyOpen(); };
-      about.body.appendChild(el('p', {}, [dp]));
+      about.body.appendChild(el('p', {}, [el('a', { href: ROOT + 'dict/NOTICE.txt', text: 'word list notices (ENABLE and SCOWL)' }), document.createTextNode(' \u00b7 '), dp]));
       about.body.appendChild(el('p', { text: 'version ' + (VERSION.charAt(0) === '_' ? 'development' : VERSION) }));
       about.open();
     });
@@ -297,7 +296,6 @@
       b.appendChild(el('p', { text: 'word5 is served by GitHub Pages. Like any web host, it may keep ordinary access logs (such as IP addresses) when files are requested. word5 does not see or use them.' }));
       policy.open();
     }
-    item('data policy', policyOpen);
 
     // Offline support + install
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
