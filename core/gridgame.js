@@ -426,15 +426,25 @@
     });
   }
   function helpBody(body) {
-    var text = ['Find five-letter words by swiping through touching tiles, in any of eight directions. Lift to enter the word. A wrong swipe costs nothing: there is no backing up, just swipe again (slide off the board to give up a swipe).',
-      'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
-      'A tile can be used in as many different words as you like. ' + (RULES.reuse
+    var swipe = 'Find five-letter words by swiping through touching tiles, in any of eight directions. Lift to enter the word. A wrong swipe costs nothing: there is no backing up, just swipe again (slide off the board to give up a swipe).',
+      words = 'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
+      reuse = 'A tile can be used in as many different words as you like. ' + (RULES.reuse
         ? 'One word may also return to a tile, but never twice in a row: one E spells lever, not levee.'
         : 'Within one word each tile can be used only once.'),
-      'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Score: each puzzle has a fixed number of words per point, about a tenth of par (the screen shows how many words you need for the next point), so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points from words or more counts as a win.',
-      'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
-      'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.'];
-    if (PLAN) text.splice(1, 0, 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. Your score is measured against the par of the board as dealt, and that par and target are shown while you play. Your swaps give your board its own par and target, which may be higher; they are shown at the end. Each everyday word your swaps add to par is worth a bonus point (never negative), added to your score at the end; the bonus does not count towards a win.');
-    text.forEach(function (t) { body.appendChild(el('p', { text: t })); });
+      clock = 'You have ' + W5Grid.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
+      par = 'Par is the number of everyday words in the grid as dealt, and target is the number of all words in it. Both are shown while you play.',
+      score = 'Each puzzle has a fixed number of words per point, about a tenth of par (the screen shows how many words you need for the next point), so unusual words and plurals can take you past 10 points. ' + W5Grid.WIN + ' points from words or more counts as a win.',
+      streak = 'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.';
+    if (!PLAN) return W5Shell.helpDoc(body, { objective: 'Find as many words as you can on the board.', gameplay: [swipe, words, reuse, clock], scoring: [par, score, streak] });
+    W5Shell.helpDoc(body, {
+      objective: 'Find as many words as you can on your board, after planning swaps that make it richer.',
+      gameplay: [
+        { stage: 'Stage 1, plan your swaps.', text: 'Before you start, swap tiles to build a richer grid: one swap on odd-numbered days, two on even-numbered days. The words your swaps make are not shown, so plan ahead. \u201crotate\u201d turns your view, \u201cundo swap\u201d takes back your last swap, and \u201cconfirm\u201d starts the puzzle. After that the swaps cannot be changed.' },
+        { stage: 'Stage 2, find words.', text: swipe },
+        words, reuse, clock,
+        { stage: 'Stage 3, the result.', text: 'When you finish, or time runs out, the result shows the board as dealt, your board after your swaps, and the best possible swap, with moved letters coloured. Missed everyday words are in bold.' }],
+      scoring: [par, score,
+        'Your swaps give your board its own par and target, which may be higher; they are shown at the end. Each everyday word your swaps add to par is worth a bonus point (never negative), added to your score at the end. The bonus does not count towards a win.', streak]
+    });
   }
 })();

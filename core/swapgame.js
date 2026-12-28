@@ -192,11 +192,14 @@
   }
   function helpBody(body) {
     var n = sh.words.length / 2;
-    ['Swap letters until all the words read correctly: ' + n + ' across and ' + n + ' down.',
-     'Drag one tile onto another, or tap one and then the other. Each swap counts.',
-     '\u2713 teal = right place (it locks). ~ orange = belongs elsewhere in one of this tile\u2019s words. Grey = in neither. A crossing tile may be orange for either of its words.',
-     'You get ' + W5Swap.EXTRA + ' more swaps than the fewest possible. Your score is the number of swaps left over.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day and finished; archive puzzles never count.'
-    ].forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Rearrange the tiles so that all the words read correctly (' + n + ' across and ' + n + ' down), in as few swaps as possible.',
+      gameplay: [
+        'Drag one tile onto another, or tap one and then the other. Each swap counts.',
+        '\u2713 teal = right place (it locks). ~ orange = belongs elsewhere in one of this tile\u2019s words. Grey = in neither. A crossing tile may be orange for either of its words.'],
+      scoring: [
+        'You get ' + W5Swap.EXTRA + ' more swaps than the fewest possible. Your score is the number of swaps left over.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day and finished; archive puzzles never count.']
+    });
   }
 })();

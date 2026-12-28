@@ -310,12 +310,16 @@
     });
   }
   function helpBody(body) {
-    ['Find five-letter words by swiping through touching tiles, in any of eight directions, using each tile once. Lift to enter the word. A wrong swipe costs nothing: slide off the board to give one up.',
-     'The word\u2019s tiles vanish, the letters above fall and new ones drop in. There is no undo, so choose what to clear. Everyone gets the same new letters in each column, and the new letters get trickier every 10 words you find.',
-     'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
-     'Score: 1 point for every ' + W5Drop.PER_POINT + ' words. ' + W5Drop.WIN + ' points or more counts as a win.',
-     'You have ' + W5Drop.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like. The game also ends if no words are left.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Find as many words as you can before no words are left.',
+      gameplay: [
+        'Find five-letter words by swiping through touching tiles, in any of eight directions, using each tile once. Lift to enter the word. A wrong swipe costs nothing: slide off the board to give one up.',
+        'The word\u2019s tiles vanish, the letters above fall and new ones drop in. There is no undo, so choose what to clear. Everyone gets the same new letters in each column, and the new letters get trickier every 10 words you find.',
+        'Any word in the word5 dictionary counts, plurals included. Excluded words do not.',
+        'You have ' + W5Drop.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like. The game also ends if no words are left.'],
+      scoring: [
+        'Score: 1 point for every ' + W5Drop.PER_POINT + ' words. ' + W5Drop.WIN + ' points or more counts as a win.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

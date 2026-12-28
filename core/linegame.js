@@ -307,12 +307,16 @@
     });
   }
   function helpBody(body) {
-    ['There is exactly one five-letter word on the grid. It lies in a straight line: a row, a column or a corner-to-corner diagonal, reading in either direction. Start on its first letter and swipe at least as far as the third: the rest of the line is filled in for you.',
-     'Its tiles vanish, the grid closes up and new letters come in, leaving one new word. Find ' + W5Line.ROUNDS + ' words. The words are everyday words, and everyone gets the same ones.',
-     'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the grid is covered until you resume.',
-     'A wrong line costs nothing but time. A hint flashes the word\u2019s tiles, not which way it reads, and adds ' + W5Line.HINT_SECONDS + ' seconds.',
-     'Score: under 1 minute 5 points, under 2 minutes 4, under 3 minutes 3, and so on. ' + W5Line.WIN + ' points or more counts as a win.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Find ' + W5Line.ROUNDS + ' hidden words as quickly as possible.',
+      gameplay: [
+        'There is exactly one five-letter word on the grid. It lies in a straight line: a row, a column or a corner-to-corner diagonal, reading in either direction. Start on its first letter and swipe at least as far as the third: the rest of the line is filled in for you.',
+        'Its tiles vanish, the grid closes up and new letters come in, leaving one new word. Find ' + W5Line.ROUNDS + ' words. The words are everyday words, and everyone gets the same ones.',
+        'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the grid is covered until you resume.',
+        'A wrong line costs nothing but time. A hint flashes the word\u2019s tiles, not which way it reads, and adds ' + W5Line.HINT_SECONDS + ' seconds.'],
+      scoring: [
+        'Score: under 1 minute 5 points, under 2 minutes 4, under 3 minutes 3, and so on. ' + W5Line.WIN + ' points or more counts as a win.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

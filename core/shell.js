@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · b0c109973f';
+  var VERSION = '2026-12-28 · b844b1fd80';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -210,6 +210,17 @@
     p.body.appendChild(el('ul', {}, t.how.map(function (s) { return el('li', { text: s }); })));
     p.body.appendChild(el('p', { 'class': 'w5-actions' }, [play, document.createTextNode(' '), rules]));
     p.open(); play.focus();
+  }
+
+  // Help layout shared by every game: Objective, Gameplay, Scoring. An item is a string (one paragraph),
+  // or { stage, text } for a paragraph that opens with a bold lead-in (plan5's stages).
+  function helpDoc(body, d) {
+    [['Objective', [d.objective]], ['Gameplay', d.gameplay], ['Scoring', d.scoring]].forEach(function (sec) {
+      body.appendChild(el('h3', { 'class': 'w5-sec', text: sec[0] }));
+      sec[1].forEach(function (t) {
+        body.appendChild(typeof t === 'string' ? el('p', { text: t }) : el('p', {}, [el('strong', { text: t.stage + ' ' }), document.createTextNode(t.text)]));
+      });
+    });
   }
 
   function init(opts) {
@@ -383,5 +394,5 @@
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
 
-  window.W5Shell = { init: init, setting: setting, right: right, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el, icon: icon };
+  window.W5Shell = { init: init, helpDoc: helpDoc, setting: setting, right: right, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el, icon: icon };
 })();

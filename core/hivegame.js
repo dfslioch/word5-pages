@@ -358,13 +358,17 @@
     });
   }
   function helpBody(body) {
-    ['Find as many five-letter words as you can from the seven letters. Every word must use the centre letter. Letters may be used more than once.',
-     'Swipe or tap. To swipe, start on the first letter and slide through the middle of each of the others in turn. Go straight through a letter to use it, or curve round it to skip it. A sharp turn or a pause on a letter counts even if you miss the middle. Draw a small circle on a letter to use it twice. A swipe of fewer than five letters changes colour and is cleared after a second unless you start to carry on, with another swipe or a tap.',
-     'To tap, press the letters one at a time; the fifth enters the word. A wrong word costs nothing. \u201crotate\u201d turns the outer letters.',
-     'Any word in the word5 dictionary counts, plurals included. Excluded words do not. No hive holds an S.',
-     'Par is the number of everyday words the letters can make, and target is the number of all words. Score: 1 point for every 10% of par, so unusual words can take you past 10 points. ' + W5Hive.WIN + ' points or more counts as a win.',
-     'You have ' + W5Hive.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Find as many five-letter words as you can from the seven letters.',
+      gameplay: [
+        'Every word must use the centre letter. Letters may be used more than once.',
+        'Swipe or tap. To swipe, start on the first letter and slide through the middle of each of the others in turn. Go straight through a letter to use it, or curve round it to skip it. A sharp turn or a pause on a letter counts even if you miss the middle. Draw a small circle on a letter to use it twice. A swipe of fewer than five letters changes colour and is cleared after a second unless you start to carry on, with another swipe or a tap.',
+        'To tap, press the letters one at a time; the fifth enters the word. A wrong word costs nothing. \u201crotate\u201d turns the outer letters.',
+        'Any word in the word5 dictionary counts, plurals included. Excluded words do not. No hive holds an S.',
+        'You have ' + W5Hive.HOURS + ' hours from your first word. The clock keeps running while the app is closed. Finish early if you like.'],
+      scoring: [
+        'Par is the number of everyday words the letters can make, and target is the number of all words. Score: 1 point for every 10% of par, so unusual words can take you past 10 points. ' + W5Hive.WIN + ' points or more counts as a win.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

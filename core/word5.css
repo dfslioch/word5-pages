@@ -316,3 +316,7 @@ html.w5-contrast .key[data-m="x"], html.w5-contrast .c5-tile[data-m="x"] { backg
 /* first-run card (shell.js INTRO): the goal first, then a few short lines */
 .w5-panel .w5-goal { font-size: 1.15rem; margin-top: 0; }
 .w5-panel .w5-actions { display: flex; align-items: center; gap: var(--space-4); margin-bottom: 0; }
+
+/* help sections (W5Shell.helpDoc): headings keep their capitals */
+.w5-panel h3.w5-sec { text-transform: none; margin-top: var(--space-4); }
+.w5-panel h3.w5-sec:first-child { margin-top: 0; }

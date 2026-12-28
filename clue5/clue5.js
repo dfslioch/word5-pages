@@ -203,11 +203,16 @@
     });
   }
   function helpBody(body) {
-    [['Guess the hidden five-letter word in six tries. Each guess must be a word in the word5 dictionary.'],
-     ['After each guess every tile is marked: \u2713 teal = right letter, right place; ~ orange = in the word, but elsewhere; dark grey = not in the word.'],
-     ['Repeat badge: when a letter you have found appears more than once in the hidden word, its tile shows a small \u00d72 (or \u00d73).'],
-     ['Par is the average number of guesses a simple solver needs for that day\u2019s word, so a hard day reads as hard.'],
-     ['Score: 7 minus your guesses (6 for a first-guess win, 1 for a sixth-guess win, 0 for a miss). A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day and finished; archive puzzles never count.']
-    ].forEach(function (p) { body.appendChild(el('p', { text: p[0] })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Guess the hidden five-letter word in as few tries as possible. You have six.',
+      gameplay: [
+        'Type a word and press enter. Each guess must be a word in the word5 dictionary.',
+        'After each guess every tile is marked: \u2713 teal = right letter, right place; ~ orange = in the word, but elsewhere; dark grey = not in the word.',
+        'Repeat badge: when a letter you have found appears more than once in the hidden word, its tile shows a small \u00d72 (or \u00d73).'],
+      scoring: [
+        'Score: 7 minus your guesses (6 for a first-guess win, 1 for a sixth-guess win, 0 for a miss).',
+        'Par is the average number of guesses a simple solver needs for that day\u2019s word, so a hard day reads as hard.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day and finished; archive puzzles never count.']
+    });
   }
 })();

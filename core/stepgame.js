@@ -300,12 +300,17 @@
     });
   }
   function helpBody(body) {
-    ['Get from the start word at the top to the target word at the bottom by changing one letter at a time. Every word you make must be a real word. Type the next word into the empty line and press enter.',
-     'Once per puzzle you may use the leap: press leap, then type a word that changes two letters at once. Undoing that word gives the leap back.',
-     'Reaching the target is a win, in as few steps as you can. Par is the shortest route through everyday words using the leap well. Uncommon words are accepted too, so a clever route can beat par.',
-     'Score: ' + W5Step.BASE + ' points for par, one fewer for each step over it, and one more for each step under it. Finish without using undo for a perfect run, worth +' + W5Step.CLEAN + '. A hint shows the next everyday word and costs ' + W5Step.HINT + ' point. Wrong turns are allowed; only a word that is not a word, or not a legal step, is refused.',
-     'A letter shows green when it is already in the target\u2019s place and orange when it changed on that step. Giving up scores 0 and does not break your streak.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Get from the start word to the target word in as few steps as possible.',
+      gameplay: [
+        'The start word is at the top and the target at the bottom. Change one letter at a time: every word you make must be a real word. Type the next word into the empty line and press enter.',
+        'Once per puzzle you may use the leap: press leap, then type a word that changes two letters at once. Undoing that word gives the leap back.',
+        'Wrong turns are allowed; only a word that is not a word, or not a legal step, is refused. Uncommon words are accepted too, so a clever route can beat par.',
+        'A letter shows green when it is already in the target\u2019s place and orange when it changed on that step.'],
+      scoring: [
+        'Reaching the target is a win. Par is the shortest route through everyday words using the leap well.',
+        'Score: ' + W5Step.BASE + ' points for par, one fewer for each step over it, and one more for each step under it. Finish without using undo for a perfect run, worth +' + W5Step.CLEAN + '. A hint shows the next everyday word and costs ' + W5Step.HINT + ' point. Giving up scores 0 and does not break your streak.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

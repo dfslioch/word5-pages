@@ -464,12 +464,16 @@
     });
   }
   function helpBody(body) {
-    ['Fit all the words into the board, crossword style. Every word reads left to right or top to bottom, and there is only one way to fit them all. There are 10 words on Monday, one more each day, and 16 on Sunday.',
-     'Drag a word onto a space: the rings show the spot that counts, just above your finger. Where two spaces cross, rest there for a moment, then slide sideways for across or up and down for down. You can also tap a word, then tap a square.',
-     'A word that disagrees with what is already there flashes and goes back. Tap a placed word, or drag it, to move it. \u201cundo\u201d steps back one move.',
-     'The clock starts when you press start, and stops if you leave the app. A hint fills in one square and adds ' + W5Cram.HINT_SECONDS + ' seconds.',
-     'Score: 1 point for each word, plus 1 for finishing under par, and 1 more for every full ' + W5Cram.POINT_SECONDS + ' seconds under it (par is 15 seconds a word). Time is up at twice par: you score the words in their right places, and may carry on to the end. Finishing in time is a win.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Fit all the words into the board, crossword style, as quickly as possible.',
+      gameplay: [
+        'Every word reads left to right or top to bottom, and there is only one way to fit them all. There are 10 words on Monday, one more each day, and 16 on Sunday.',
+        'Drag a word onto a space: the rings show the spot that counts, just above your finger. Where two spaces cross, rest there for a moment, then slide sideways for across or up and down for down. You can also tap a word, then tap a square.',
+        'A word that disagrees with what is already there flashes and goes back. Tap a placed word, or drag it, to move it. \u201cundo\u201d steps back one move.',
+        'The clock starts when you press start, and stops if you leave the app. A hint fills in one square and adds ' + W5Cram.HINT_SECONDS + ' seconds.'],
+      scoring: [
+        'Score: 1 point for each word, plus 1 for finishing under par, and 1 more for every full ' + W5Cram.POINT_SECONDS + ' seconds under it (par is 15 seconds a word). Time is up at twice par: you score the words in their right places, and may carry on to the end. Finishing in time is a win.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

@@ -285,13 +285,17 @@
     });
   }
   function helpBody(body) {
-    ['Find the hidden five-letter word. Type any real word and press enter. Beside each guess, small markers tell you how many of its letters are right.',
-     'A green marker means a letter is right and in the right place. An orange marker means a letter is in the hidden word but in a different place. An empty ring is a letter that is not in it. The markers never say which letters they mean: that is for you to work out.',
-     'Each letter of the hidden word is counted once. If the hidden word is beefy, then early gives one green (y) and one orange (e), and elven gives two orange, because beefy has two es.',
-     'The hidden word is an everyday word, but any word in the full list is accepted as a guess, uncommon ones too. A guess does not have to agree with the earlier markers, though thinking along those lines will help. You cannot repeat a guess. There is no limit on guesses.',
-     'Par is ' + W5Mind.PAR + ' guesses and scores ' + W5Mind.BASE + ' points. Each guess under par adds a point and each guess over takes one off, down to 0. Giving up scores 0 and does not break your streak.',
-     'Your notes: hold a keyboard letter, or tap a letter in an earlier guess, to grey it out as a reminder. The game never marks letters for you. "clear notes" brings them all back.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Find the hidden five-letter word in as few tries as possible.',
+      gameplay: [
+        'Type any real word and press enter. Beside each guess, small markers tell you how many of its letters are right.',
+        'A green marker means a letter is right and in the right place. An orange marker means a letter is in the hidden word but in a different place. An empty ring is a letter that is not in it. The markers never say which letters they mean: that is for you to work out.',
+        'Each letter of the hidden word is counted once. If the hidden word is "beefy", then "early" gives one green (y) and one orange (e), and "elven" gives two orange, because beefy has two "e"s.',
+        'The hidden word is an everyday word, but any word in the full list is accepted as a guess, uncommon ones too. A guess does not have to agree with the earlier markers, though thinking along those lines will help. You cannot repeat a guess. There is no limit on guesses.',
+        'Your notes: hold a keyboard letter, or tap a letter in an earlier guess, to grey it out as a reminder. The game never marks letters for you. "clear notes" brings them all back.'],
+      scoring: [
+        'Par is ' + W5Mind.PAR + ' guesses and scores ' + W5Mind.BASE + ' points. Each guess under par adds a point and each guess over takes one off, down to 0. Giving up scores 0 and does not break your streak.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();

@@ -338,12 +338,16 @@
     });
   }
   function helpBody(body) {
-    ['Six five-letter words are stacked in the pile. Spell them one tile at a time. Only the brighter tiles can be taken: a darker one is still under another. Taking a tile frees the ones beneath it.',
-     'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
-     'A wrong word goes back on the pile. \u201cundo\u201d puts back your last tile, and pressing a letter in your word puts back that one and all after it. None of this costs anything but time.',
-     'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.',
-     'Score: 1 minute or less 6 points, 2 minutes or less 5, and so on down to 1 point for 6 minutes. ' + W5Pile.WIN + ' points or more counts as a win.',
-     'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
-      .forEach(function (t) { body.appendChild(el('p', { text: t })); });
+    W5Shell.helpDoc(body, {
+      objective: 'Spell the six words in the pile, one tile at a time, as quickly as possible.',
+      gameplay: [
+        'Six five-letter words are stacked in the pile. Spell them one tile at a time. Only the brighter tiles can be taken: a darker one is still under another. Taking a tile frees the ones beneath it.',
+        'At each step there is only one word to be found, so find the words in turn. The words are everyday words, and everyone gets the same ones.',
+        'A wrong word goes back on the pile. \u201cundo\u201d puts back your last tile, and pressing a letter in your word puts back that one and all after it. None of this costs anything but time.',
+        'The first word is untimed: the clock starts when you find it, though a hint on it still counts. It stops if you leave the app, and the pile is covered until you resume. A hint shows the first tile of the word and adds ' + W5Pile.HINT_SECONDS + ' seconds.'],
+      scoring: [
+        'Score: 1 minute or less 6 points, 2 minutes or less 5, and so on down to 1 point for 6 minutes. ' + W5Pile.WIN + ' points or more counts as a win.',
+        'A new puzzle arrives at 00:00 UTC. Streaks count puzzles started on their own day; archive puzzles never count.']
+    });
   }
 })();
