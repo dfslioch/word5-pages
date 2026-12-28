@@ -230,7 +230,7 @@
   }
 
   // ---------- result and sharing ----------
-  var SQ = { g: '\ud83d\udfe9', o: '\ud83d\udfe7', x: '\u2b1b' };
+  var SQ = { get g() { return W5Shell.right(); }, o: '\ud83d\udfe7', x: '\u2b1b' };
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
   function shareText() {
     var prev = start, rows = prog.chain.map(function (w, i) {

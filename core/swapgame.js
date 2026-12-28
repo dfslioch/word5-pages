@@ -134,7 +134,7 @@
   // ---------- result and sharing ----------
   var resultPanel;
   function shareText() {
-    var m = W5Swap.marks(sh, prog.cells, solution), square = { g: '\ud83d\udfe9', y: '\ud83d\udfe7', x: '\u2b1b' }, rows = [];
+    var m = W5Swap.marks(sh, prog.cells, solution), square = { get g() { return W5Shell.right(); }, y: '\ud83d\udfe7', x: '\u2b1b' }, rows = [];
     for (var r = 0; r < 5; r++) {
       var line = '';
       for (var c = 0; c < 5; c++) { var i = sh.cells.indexOf(r * 5 + c); line += i < 0 ? '\u2b1c' : square[m[i]]; }

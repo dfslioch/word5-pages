@@ -300,3 +300,15 @@ body.c5-page { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: au
 .w5-panel h3 { font-size: 1rem; margin: var(--space-4) 0 var(--space-1); text-transform: lowercase; color: var(--palette-teal); }
 .w5-panel ol, .w5-panel ul { padding-left: 1.2rem; margin: 0; } .w5-panel li { margin-bottom: var(--space-2); }
 .w5-panel .w5-link { font: inherit; background: none; border: 0; padding: 0; color: var(--palette-teal); text-decoration: underline; cursor: pointer; }
+/* settings */
+.w5-setting { margin: var(--space-2) 0; } .w5-setting label { font-weight: 700; } .w5-setting input { width: auto; margin-right: var(--space-1); }
+.w5-note { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: .9rem; }
+/* high-contrast colours (settings): blue for right place, orange for elsewhere, each with a bold symbol */
+html.w5-contrast { --mark-right: #0b5aa8; }
+html.w5-contrast .c5-tile[data-m="g"], html.w5-contrast .key[data-m="g"], html.w5-contrast .sw-tile[data-m="g"], html.w5-contrast .st-tile.g,
+html.w5-contrast .st-target .st-tile.g, html.w5-contrast .st-target .st-row.reached .st-tile, html.w5-contrast .mn-pip.g { background: var(--mark-right); border-color: var(--mark-right); color: var(--white); }
+html.w5-contrast .st-row.live.ok .st-tile.f { border-color: var(--mark-right); }
+html.w5-contrast .c5-tile[data-m="g"]::before, html.w5-contrast .sw-tile[data-m="g"]::before, html.w5-contrast .st-tile.g::before { content: "\2713"; position: absolute; top: 0; left: 3px; font-size: .9rem; font-weight: 900; }
+html.w5-contrast .c5-tile[data-m="y"]::before, html.w5-contrast .sw-tile[data-m="y"]::before, html.w5-contrast .st-tile.o::before { content: "~"; position: absolute; top: 0; left: 3px; font-size: 1.05rem; font-weight: 900; }
+html.w5-contrast .st-tile { position: relative; }
+html.w5-contrast .key[data-m="x"], html.w5-contrast .c5-tile[data-m="x"] { background: #5b5b5b; border-color: #5b5b5b; }

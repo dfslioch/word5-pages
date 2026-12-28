@@ -296,7 +296,7 @@
     return [GAME + ' #' + puzzle.n + '  ' + prog.score + ' point' + (prog.score === 1 ? '' : 's'),
       n + (n === 1 ? ' word' : ' words') + ' \u00b7 par ' + par + ' \u00b7 target ' + possible.length,
       // ten squares up to par, then orange ones for the points beyond it
-      '\ud83d\udfe9'.repeat(Math.min(10, prog.score)) + '\u2b1c'.repeat(Math.max(0, 10 - prog.score)) + '\ud83d\udfe7'.repeat(Math.max(0, prog.score - 10)),
+      W5Shell.right().repeat(Math.min(10, prog.score)) + '\u2b1c'.repeat(Math.max(0, 10 - prog.score)) + '\ud83d\udfe7'.repeat(Math.max(0, prog.score - 10)),
       'https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date].join('\n');
   }
   function showResult() {

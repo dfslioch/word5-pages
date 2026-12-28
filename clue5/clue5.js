@@ -148,7 +148,7 @@
   // ---------- result and sharing ----------
   var resultPanel;
   function shareText() {
-    var lines = prog.guesses.map(function (g) { return W5Marks.feedback(g, answer).replace(/g/g, '\ud83d\udfe9').replace(/y/g, '\ud83d\udfe7').replace(/x/g, '\u2b1b'); });
+    var lines = prog.guesses.map(function (g) { return W5Marks.feedback(g, answer).replace(/g/g, W5Shell.right()).replace(/y/g, '\ud83d\udfe7').replace(/x/g, '\u2b1b'); });
     return ['clue5 #' + puzzle.n + '  ' + (prog.won ? prog.guesses.length : 'X') + '/' + MAX + '  (par ' + puzzle.p + ')'].concat(lines, ['https://word5.sliochsoftware.ca/' + GAME + '/?d=' + date]).join('\n');
   }
   function showResult() {

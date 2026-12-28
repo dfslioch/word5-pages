@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · bcecc7ec8a';
+  var VERSION = '2026-12-28 · 39176b6ffe';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -142,6 +142,26 @@
       setInterval(check, 30 * 60 * 1000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
     }).catch(function () {});
+  }
+
+  // ---------- settings (one screen from every menu; a global section, and a section per game that asks for one) ----------
+  var SETTINGS_KEY = 'word5.settings';
+  function readSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; } }
+  function setting(name) { return readSettings()[name]; }
+  function applySettings() { document.documentElement.classList.toggle('w5-contrast', !!setting('contrast')); }
+  function setSetting(name, value) {
+    var s = readSettings(); s[name] = value;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
+    applySettings();
+  }
+  applySettings();
+  // The "right place" square used in share text: blue when the high-contrast colours are on (blue and orange stay
+  // apart for every kind of colour vision), green otherwise.
+  function right() { return setting('contrast') ? '\ud83d\udfe6' : '\ud83d\udfe9'; }
+  function checkbox(label, note, name) {
+    var box = el('input', { type: 'checkbox', id: 'w5-set-' + name }); box.checked = !!setting(name);
+    box.onchange = function () { setSetting(name, box.checked); };
+    return el('div', { 'class': 'w5-setting' }, [el('label', { 'for': 'w5-set-' + name }, [box, document.createTextNode(' ' + label)]), el('p', { 'class': 'w5-note', text: note })]);
   }
 
   function init(opts) {
@@ -276,6 +296,15 @@
     });
 
     // What data moves to and from the app (David, 2026-12-28). Every request goes to word5's own site.
+    var prefs = panel('settings');
+    item('settings', function () {
+      var b = prefs.body; b.textContent = '';
+      b.appendChild(el('h3', { text: 'all games' }));
+      b.appendChild(checkbox('high-contrast colours', 'marks use blue and orange, with a symbol on each, instead of green and orange, so they can be told apart with any colour vision.', 'contrast'));
+      if (opts.onSettings) { b.appendChild(el('h3', { text: game })); opts.onSettings(b); }
+      prefs.open();
+    });
+
     var policy = panel('data policy');
     function policyOpen() {
       var b = policy.body; b.innerHTML = '';
@@ -304,5 +333,5 @@
     W5Clock.sync(ROOT + 'games.json'); // correct the device clock from the server's Date header
   }
 
-  window.W5Shell = { init: init, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el, icon: icon };
+  window.W5Shell = { init: init, setting: setting, right: right, root: ROOT, loadAllowed: loadAllowed, loadCheckLists: loadCheckLists, panel: panel, el: el, icon: icon };
 })();

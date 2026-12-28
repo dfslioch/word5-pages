@@ -399,7 +399,7 @@
   function picture() {
     var at = prog.atTime || prog.at, mark = {};
     spaces.forEach(function (s) { W5Cram.cells(s).forEach(function (c) { mark[c] = '\u2b1b'; }); });
-    at.forEach(function (s, w) { if (s >= 0 && solution[s] === words[w]) W5Cram.cells(spaces[s]).forEach(function (c) { mark[c] = '\ud83d\udfe9'; }); });
+    at.forEach(function (s, w) { if (s >= 0 && solution[s] === words[w]) W5Cram.cells(spaces[s]).forEach(function (c) { mark[c] = W5Shell.right(); }); });
     prog.given.forEach(function (c) { mark[c] = '\ud83d\udfe7'; });
     var rows = [];
     for (var r = 0; r < W5Cram.N; r++) {
