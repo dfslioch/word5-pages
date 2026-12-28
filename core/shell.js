@@ -102,7 +102,7 @@
   }
 
   // Stamped by scripts/publish-pages.js; baked in so it names the code that is actually running.
-  var VERSION = '2026-12-28 · b844b1fd80';
+  var VERSION = '2026-12-28 · 95d6fc7f14';
 
   function loadCheckLists(ver) {
     ver = ver || 'v1';
@@ -248,9 +248,12 @@
     burger.onclick = function () { setMenu(!menu.classList.contains('open')); };
     document.addEventListener('click', function (e) { if (!header.contains(e.target)) setMenu(false); });
 
+    // Menu order (David, 2026-12-28): all games, archive, the game's own entries, share result, high scores,
+    // settings, help, share (QR, entry page), about. About is always last.
     // The menu links back to the entry point, never directly to other games.
     menu.appendChild(el('a', { href: ROOT, text: 'all games' }));
 
+    var openHelp = null; // set for game pages; its menu entry comes after settings
     if (game) {
       var archive = panel('archive'), help = panel('help'), scores = panel('high scores');
       item('archive', function () {
@@ -261,12 +264,11 @@
       });
       (opts.menu || []).forEach(function (m) { item(m.label, m.fn); menu.lastChild.setAttribute('data-menu', m.id); }); // a game's own menu entries
       if (opts.onShare) item('share result', opts.onShare); // the play screen itself has no share button
-      function openHelp() {
+      openHelp = function () {
         help.body.textContent = '';
         if (opts.onHelp) opts.onHelp(help.body); else help.body.textContent = opts.help || 'Help for this game is coming soon.';
         help.open();
-      }
-      item('help', openHelp);
+      };
       if (INTRO[game] && !introSeen(game)) showIntro(game, INTRO[game], openHelp);
       item('high scores', function () {
         var s = W5Stats.load(game), cur = W5Stats.currentStreak(s, W5Clock.today());
@@ -334,6 +336,16 @@
       });
     }
 
+    var prefs = panel('settings');
+    item('settings', function () {
+      var b = prefs.body; b.textContent = '';
+      b.appendChild(el('h3', { text: 'all games' }));
+      b.appendChild(checkbox('high-contrast colours', 'marks use blue and orange, with a symbol on each, instead of green and orange, so they can be told apart with any colour vision.', 'contrast'));
+      if (opts.onSettings) { b.appendChild(el('h3', { text: game })); opts.onSettings(b); }
+      prefs.open();
+    });
+    if (openHelp) item('help', openHelp);
+
     // Entry page only: a code to scan, for showing word5 to someone else. The picture is ready made
     // (icons/share-qr.svg), so it works offline and asks nothing of any other site.
     if (!game) {
@@ -356,16 +368,7 @@
       about.open();
     });
 
-    // What data moves to and from the app (David, 2026-12-28). Every request goes to word5's own site.
-    var prefs = panel('settings');
-    item('settings', function () {
-      var b = prefs.body; b.textContent = '';
-      b.appendChild(el('h3', { text: 'all games' }));
-      b.appendChild(checkbox('high-contrast colours', 'marks use blue and orange, with a symbol on each, instead of green and orange, so they can be told apart with any colour vision.', 'contrast'));
-      if (opts.onSettings) { b.appendChild(el('h3', { text: game })); opts.onSettings(b); }
-      prefs.open();
-    });
-
+    // What data moves to and from the app (David, 2026-12-28). Every request goes to word5’s own site.
     var policy = panel('data policy');
     function policyOpen() {
       var b = policy.body; b.innerHTML = '';
